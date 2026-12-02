@@ -31,7 +31,7 @@ auth.json
 # Hasil build & dependency (dibuat ulang dengan composer/npm)
 /web/vendor/
 /web/node_modules/
-/web/public/build/
+# /web/public/build/ (ikut di-commit untuk deploy cPanel)
 /web/public/hot
 /web/deploy/
 /web/storage/*.key

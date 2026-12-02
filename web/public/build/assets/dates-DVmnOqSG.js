@@ -1,0 +1,1 @@
+import{b as n,t as e}from"./format-DlG-Znz2.js";const r=/^(\d{4})-(\d{2})-(\d{2})$/,s="2000-01-01",D="2100-12-31";function o(a){const t=a?r.exec(a):null;return t?new Date(Number(t[1]),Number(t[2])-1,Number(t[3])):null}function c(a,t="-"){return n(o(a),t)}function m(){return e(new Date)}export{D,s as a,c as f,m as t};

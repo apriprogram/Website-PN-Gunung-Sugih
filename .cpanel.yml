@@ -1,0 +1,13 @@
+---
+# cPanel Git Version Control: dijalankan saat "Deploy HEAD Commit".
+# Aplikasi berjalan langsung dari repo ini (/home/pngs/pngs-app/web).
+# Tidak ada perintah hapus data; migrasi database TIDAK dijalankan.
+deployment:
+  tasks:
+    - export PHP=/opt/cpanel/ea-php82/root/usr/bin/php
+    - export APP=/home/pngs/pngs-app/web
+    - cd $APP && $PHP /opt/cpanel/composer/bin/composer install --no-dev --optimize-autoloader --no-interaction > /home/pngs/pngs-app-deploy.log 2>&1
+    - cd $APP && $PHP artisan optimize:clear >> /home/pngs/pngs-app-deploy.log 2>&1
+    - cd $APP && $PHP artisan config:cache >> /home/pngs/pngs-app-deploy.log 2>&1
+    - cd $APP && $PHP artisan route:cache >> /home/pngs/pngs-app-deploy.log 2>&1
+    - cd $APP && $PHP artisan view:cache >> /home/pngs/pngs-app-deploy.log 2>&1
