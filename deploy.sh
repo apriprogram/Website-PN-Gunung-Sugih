@@ -5,18 +5,14 @@ APP=/home/pngs/pngs-app/web
 LOG=/home/pngs/pngs-app-deploy.log
 export COMPOSER_HOME=/home/pngs/.composer
 date > "$LOG"
-C=""
-for p in /usr/local/bin/composer.phar /opt/cpanel/composer/bin/composer.phar /home/pngs/bin/composer.phar; do
-  [ -f "$p" ] && C="$p" && break
+for h in https://github.com https://codeload.github.com https://api.github.com https://repo.packagist.org; do
+  echo "$h -> $(curl -s -o /dev/null -w '%{http_code} %{ssl_verify_result}' "$h" 2>&1) err=$?" >> "$LOG"
 done
-if [ -z "$C" ]; then
-  mkdir -p /home/pngs/bin
-  curl -sSL https://getcomposer.org/download/latest-stable/composer.phar -o /home/pngs/bin/composer.phar
-  C=/home/pngs/bin/composer.phar
-fi
-echo "composer = $C" >> "$LOG"
+ssh -T git@github.com >> "$LOG" 2>&1
+C=/home/pngs/bin/composer.phar
 cd "$APP" || exit 1
-$PHP "$C" install --no-dev --optimize-autoloader --no-interaction >> "$LOG" 2>&1
+COMPOSER_PREFER_SOURCE=0 $PHP "$C" config --global github-protocols https >> "$LOG" 2>&1
+$PHP "$C" install --no-dev --prefer-source --optimize-autoloader --no-interaction >> "$LOG" 2>&1
 $PHP artisan optimize:clear >> "$LOG" 2>&1
 $PHP artisan config:cache >> "$LOG" 2>&1
 $PHP artisan route:cache >> "$LOG" 2>&1
