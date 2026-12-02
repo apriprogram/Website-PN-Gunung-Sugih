@@ -1,7 +1,5 @@
 ---
-# cPanel Git Version Control: dijalankan saat "Deploy HEAD Commit".
-# Aplikasi berjalan langsung dari repo ini (/home/pngs/pngs-app/web).
-# Tidak ada perintah hapus data; migrasi database TIDAK dijalankan.
+# cPanel Git Version Control: dijalankan saat "Deploy HEAD Commit". Lihat deploy.sh.
 deployment:
   tasks:
-    - export PHP=/opt/cpanel/ea-php82/root/usr/bin/php; export APP=/home/pngs/pngs-app/web; export LOG=/home/pngs/pngs-app-deploy.log; export COMPOSER_HOME=/home/pngs/.composer; date > $LOG; C=$(command -v composer); if [ -z "$C" ] && [ -f /usr/local/bin/composer ]; then C=/usr/local/bin/composer; fi; if [ -z "$C" ]; then mkdir -p /home/pngs/bin; [ -f /home/pngs/bin/composer.phar ] || curl -sSL https://getcomposer.org/download/latest-stable/composer.phar -o /home/pngs/bin/composer.phar; C=/home/pngs/bin/composer.phar; fi; echo "composer: $C" >> $LOG; cd $APP && $PHP $C install --no-dev --optimize-autoloader --no-interaction >> $LOG 2>&1; $PHP artisan optimize:clear >> $LOG 2>&1; $PHP artisan config:cache >> $LOG 2>&1; $PHP artisan route:cache >> $LOG 2>&1; $PHP artisan view:cache >> $LOG 2>&1; echo SELESAI >> $LOG
+    - /bin/bash /home/pngs/pngs-app/deploy.sh
