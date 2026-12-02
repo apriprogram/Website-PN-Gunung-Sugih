@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /admin
+Disallow: /pencarian
+
+Sitemap: https://www.pn-gunungsugih.go.id/sitemap.xml

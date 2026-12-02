@@ -1,0 +1,351 @@
+/*
+ * Gaya tambahan website publik (dimuat oleh layouts/site-layout.tsx).
+ * Navbar, hero, section, dan halaman memakai utilitas Tailwind + token di app.css;
+ * file ini hanya berisi hal yang tidak praktis ditulis sebagai utilitas (animasi, widget pihak ketiga).
+ */
+
+/*
+ * Palet website publik: putih dominan, abu netral untuk bidang/garis, merah brand #9a2109 untuk aksen & aksi.
+ * Hanya menimpa token netral selama layout website tampil (`:has(.site-shell)`), sehingga panel admin tetap
+ * memakai palet bawaan app.css. Ink & emas hanya dipakai di hero beranda.
+ */
+:root:has(.site-shell) {
+    --canvas: #ffffff;
+    --surface: #ffffff;
+    --surface-muted: #f5f5f6;
+    --line: #e8e8eb;
+    --line-strong: #d4d4d9;
+    --fg: #1d1d20;
+    --muted: #5e5e66;
+    --subtle: #8b8b93;
+    --primary-soft: #fbefec;
+
+    /* Token gerak: satu "momen" reveal di hero, sisanya micro-interaction ≤ 300ms. */
+    --ease-brand: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --dur-base: 300ms;
+    --dur-slow: 650ms;
+    --rise: 14px;
+}
+
+/*
+ * Latar footer: merah brand polos dengan pola titik halus yang hanya tampak di pojok kanan bawah lalu memudar,
+ * sehingga kolom teks tetap bersih.
+ */
+.footer-law {
+    background-color: var(--primary);
+}
+
+.footer-law-dots {
+    background-image: radial-gradient(rgb(255 255 255 / 0.16) 1px, transparent 1.5px);
+    background-size: 18px 18px;
+    -webkit-mask-image: radial-gradient(60% 85% at 100% 100%, #000 0%, transparent 75%);
+    mask-image: radial-gradient(60% 85% at 100% 100%, #000 0%, transparent 75%);
+}
+
+/* Tab/segmen aktif (komponen ui Segmented) di website memakai merah brand, bukan ink. */
+.site-shell [role='tablist'] > [role='tab'][aria-selected='true'] {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+}
+
+html:has(.site-shell) {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+}
+
+/* ------------------------------------------------------------------ Navbar */
+
+/* Kaca beku navbar solid: tanpa dukungan backdrop-filter atau bila transparansi diminta dikurangi → putih pekat. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .site-header[data-solid='true'] {
+        background-color: #fff;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .site-header[data-solid='true'] {
+        background-color: #fff;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+/*
+ * Hover-intent dropdown. Urutan nilai mengikuti `transition-[opacity,translate,visibility]` pada .nav-flyout:
+ * tutup → opacity/translate langsung, visibility ditahan 220ms (anti-kedip saat kursor menyeberang);
+ * buka via hover → 90ms; buka via keyboard (focus-within) → instan.
+ */
+.site-header .nav-flyout {
+    transition-delay: 0s, 0s, 220ms;
+}
+
+.site-header li:hover > .nav-flyout {
+    transition-delay: 90ms, 90ms, 90ms;
+}
+
+.site-header li:focus-within > .nav-flyout {
+    transition-delay: 0s, 0s, 0s;
+}
+
+/* Fokus terlihat: putih di atas hero & navbar transparan (outline merah global tak terlihat di atas merah). */
+.hero-section :focus-visible,
+.site-header[data-solid='false'] :focus-visible {
+    outline-color: #fff;
+    outline-offset: 3px;
+}
+
+/* Panel dropdown selalu putih → outline kembali merah brand walau header transparan. */
+.site-header .nav-panel :focus-visible {
+    outline-color: var(--primary);
+    outline-offset: -2px;
+}
+
+/* Laci HP: item level 0 muncul bertahap (30ms/item, maks 8 — --i diset inline). */
+.drawer-item {
+    animation: hero-rise var(--dur-base) var(--ease-out-expo) calc(var(--i, 0) * 30ms) both;
+}
+
+/* -------------------------------------------------------------------- Hero */
+
+/* Latar hero: pola digital merah brand + logo BerAKHLAK (gambar dari website lama), tampil penuh tanpa overlay. */
+.hero-backdrop {
+    background-image: url('/assets/legacy/images/bg_pngns2026.png');
+}
+
+/* Judul slide: fluid 32px (HP) → 64px (≥ 1440px). Laptop pendek dibatasi 52px agar hero tetap muat satu layar. */
+.hero-title {
+    font-size: clamp(2rem, 1rem + 3.3vw, 4rem);
+}
+
+@media (min-width: 64rem) and (max-height: 820px) {
+    .hero-title {
+        font-size: clamp(2rem, 1rem + 2.8vw, 3.25rem);
+    }
+}
+
+/*
+ * Reveal bertahap per slide (judul 60ms → deskripsi 150ms → tombol 240ms; kartu foto 120ms).
+ * Tanpa opacity dasar: fill-mode `both` menyembunyikan elemen selama delay, dan slide yang keluar
+ * tetap ikut crossfade wrapper (bukan hard cut). Restart otomatis setiap data-active berubah.
+ */
+.hero-section [data-active='true'] .hero-rise {
+    animation: hero-rise var(--dur-slow) var(--ease-out-expo) calc(var(--i, 0) * 90ms + 60ms) both;
+}
+
+.hero-section [data-active='true'] .hero-settle {
+    animation: hero-settle 800ms var(--ease-out-expo) 120ms both;
+}
+
+@keyframes hero-rise {
+    from {
+        opacity: 0;
+        translate: 0 var(--rise);
+    }
+    to {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+@keyframes hero-settle {
+    from {
+        opacity: 0;
+        scale: 1.03;
+    }
+    to {
+        opacity: 1;
+        scale: 1;
+    }
+}
+
+/* Orbit emas: satu garis cahaya tipis & pelan mengelilingi kartu foto. */
+.hero-orbit {
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 90 910;
+    filter: drop-shadow(0 0 3px rgb(255 224 102 / 0.45));
+    animation: hero-orbit 12s linear infinite;
+}
+
+@keyframes hero-orbit {
+    to {
+        stroke-dashoffset: -1000;
+    }
+}
+
+/* Progres slide aktif pada indikator; durasi dari --autoplay yang diset inline di <section> (= AUTOPLAY_MS). */
+.hero-progress {
+    transform: scaleX(0);
+    animation: hero-progress var(--autoplay, 7000ms) linear forwards;
+}
+
+.hero-progress--paused {
+    animation-play-state: paused;
+}
+
+@keyframes hero-progress {
+    to {
+        transform: scaleX(1);
+    }
+}
+
+/* Widget Google Translate: sembunyikan banner & tooltip bawaan, jangan geser halaman. */
+.goog-te-banner-frame,
+iframe.skiptranslate,
+.goog-te-gadget,
+.goog-logo-link,
+#goog-gt-tt,
+.goog-te-balloon-frame {
+    display: none !important;
+}
+
+body:has(.site-shell) {
+    top: 0 !important;
+}
+
+.site-shell font[style] {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+/* ------------------------------------------------- Kartu layanan lengkung 3D */
+
+/*
+ * Kartu layanan aplikasi MA di hero (gaya website lama): deret kartu berdempetan membentuk lengkung 3D,
+ * tiap kartu miring sedikit berbeda, naik & membesar saat hover/fokus.
+ */
+.service-arc {
+    perspective: 1200px;
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+}
+
+.service-arc:hover,
+.service-arc:focus-within {
+    scrollbar-color: rgb(255 255 255 / 0.5) transparent;
+}
+
+.service-arc > li {
+    --ry: 0deg;
+    --rz: 0deg;
+    --ty: 0px;
+}
+
+.service-arc > li:nth-child(1) { --ry: 16deg; --rz: -6deg; --ty: 10px; z-index: 1; }
+.service-arc > li:nth-child(2) { --ry: 12deg; --rz: -4deg; --ty: 2px; z-index: 2; }
+.service-arc > li:nth-child(3) { --ry: 7deg; --rz: -2.5deg; --ty: 6px; z-index: 3; }
+.service-arc > li:nth-child(4) { --ry: 0deg; --rz: 0deg; --ty: -4px; z-index: 4; }
+.service-arc > li:nth-child(5) { --ry: -3deg; --rz: 1deg; --ty: 2px; z-index: 5; }
+.service-arc > li:nth-child(6) { --ry: -6deg; --rz: 2deg; --ty: 6px; z-index: 6; }
+.service-arc > li:nth-child(7) { --ry: -9deg; --rz: 3deg; --ty: 0px; z-index: 7; }
+.service-arc > li:nth-child(8) { --ry: -12deg; --rz: 4deg; --ty: 4px; z-index: 8; }
+.service-arc > li:nth-child(9) { --ry: -15deg; --rz: 5deg; --ty: 8px; z-index: 9; }
+.service-arc > li:nth-child(10) { --ry: -18deg; --rz: 7deg; --ty: 12px; z-index: 10; }
+
+.service-arc > li:hover,
+.service-arc > li:focus-within {
+    z-index: 30;
+}
+
+.service-arc .service-card {
+    transform: rotateY(var(--ry)) rotateZ(var(--rz)) translateY(var(--ty));
+    transform-origin: center bottom;
+    /* Bayangan kontak tipis + bayangan lembut: kartu terasa "diletakkan" di atas latar. */
+    box-shadow:
+        0 1px 2px rgb(18 1 0 / 0.2),
+        0 18px 32px -16px rgb(18 1 0 / 0.55);
+    transition:
+        transform 0.38s var(--ease-brand),
+        box-shadow 0.38s var(--ease-brand),
+        background-color 0.3s ease;
+}
+
+.service-arc .service-card i {
+    transition: transform var(--dur-base) var(--ease-brand);
+}
+
+/* Fokus keyboard mengangkat kartu di semua perangkat. */
+.service-arc .service-card:focus-visible {
+    transform: rotateY(calc(var(--ry) * 0.5)) translateY(-10px) scale(1.04);
+    box-shadow:
+        0 2px 4px rgb(18 1 0 / 0.22),
+        0 28px 44px -18px rgb(18 1 0 / 0.6);
+}
+
+/* Hover hanya untuk perangkat ber-kursor (tap di HP tidak meninggalkan status terangkat). */
+@media (hover: hover) {
+    .service-arc .service-card:hover {
+        transform: rotateY(calc(var(--ry) * 0.5)) translateY(-10px) scale(1.04);
+        box-shadow:
+            0 2px 4px rgb(18 1 0 / 0.22),
+            0 28px 44px -18px rgb(18 1 0 / 0.6);
+    }
+
+    .service-arc .service-card:hover i,
+    .service-arc .service-card:focus-visible i {
+        transform: translateY(-2px) scale(1.08);
+    }
+}
+
+/* HP: deret datar tanpa rotasi (snap & jarak diatur kelas Tailwind pada <ul>/<li>). */
+@media (max-width: 39.98rem) {
+    .service-arc {
+        perspective: none;
+    }
+
+    /* Ditulis pada kartu (bukan --ry/--rz per li) karena rule nth-child di atas lebih spesifik. */
+    .service-arc .service-card {
+        transform: none;
+    }
+}
+
+/* ----------------------------------------------------------- Reduced motion */
+/* app.css sudah memangkas durasi animasi/transisi secara global; di sini state akhir ditampilkan langsung. */
+@media (prefers-reduced-motion: reduce) {
+    html:has(.site-shell) {
+        scroll-behavior: auto;
+    }
+
+    :root:has(.site-shell) {
+        --rise: 0px;
+    }
+
+    .site-header,
+    .site-header * {
+        transition-delay: 0s !important;
+    }
+
+    .hero-section .hero-rise,
+    .hero-section .hero-settle,
+    .drawer-item {
+        animation: none;
+    }
+
+    .hero-orbit {
+        animation: none;
+        stroke-dasharray: none;
+        opacity: 0.35;
+    }
+
+    .hero-progress {
+        animation: none;
+        transform: none;
+    }
+
+    .service-arc .service-card {
+        transition: none;
+    }
+
+    .service-arc .service-card:hover,
+    .service-arc .service-card:focus-visible {
+        transform: rotateY(var(--ry)) rotateZ(var(--rz)) translateY(var(--ty));
+    }
+
+    .service-arc .service-card i {
+        transition: none;
+        transform: none !important;
+    }
+}

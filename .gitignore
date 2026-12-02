@@ -1,0 +1,45 @@
+# Repository hanya berisi KODE aplikasi (web/) + dokumentasi.
+# Data, media, arsip, dan rahasia TIDAK boleh masuk repo.
+
+# Dump database (data pribadi, ukuran besar)
+/database/
+
+# File media unggahan (foto & dokumen) — disimpan di server media, bukan di Git
+/media.pn-gunungsugih.go.id/
+
+# SIPP (aplikasi MA, salinan dev lokal) & portal hotspot lama
+/sipp.pn-gunungsugih.go.id/
+/hotspot.pn-gunungsugih.go.id/
+
+# Arsip: kode lama dengan .env lama, data pengadilan lain, backup hosting
+/_arsip/
+
+# Catatan pribadi & konfigurasi AI lokal (berisi API key)
+/catatan
+/.claude/
+/.agents/
+/skills-lock.json
+
+# Rahasia di mana pun
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+auth.json
+
+# Hasil build & dependency (dibuat ulang dengan composer/npm)
+/web/vendor/
+/web/node_modules/
+/web/public/build/
+/web/public/hot
+/web/deploy/
+/web/storage/*.key
+
+# Lain-lain
+*.log
+*.zip
+*.sql
+.DS_Store
+Thumbs.db
+.phpunit.result.cache

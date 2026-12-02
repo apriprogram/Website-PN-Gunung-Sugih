@@ -1,0 +1,273 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+/* Poppins untuk judul (font-display) di seluruh halaman, termasuk admin & login. */
+@import '@fontsource/poppins/400.css';
+@import '@fontsource/poppins/500.css';
+@import '@fontsource/poppins/600.css';
+@import '@fontsource/poppins/700.css';
+
+@source '../views/**/*.blade.php';
+@source '../js/**/*.{ts,tsx}';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Token desain PN Gunung Sugih.
+ * Warna brand diambil dari hero section website (merah pengadilan, latar gelap kemerahan, aksen emas).
+ * Layout dan komponen mengikuti gaya "Calm Workspace" BISA-PNS: datar, ring tipis, tanpa shadow
+ * pada permukaan biasa. Shadow (`shadow-float`) hanya untuk lapisan melayang: modal, dropdown, toast.
+ */
+:root {
+    --ink: #120100;
+    --ink-soft: #2a1310;
+    --primary: #9a2109;
+    --primary-hover: #771806;
+    --primary-strong: #c52b12;
+    --primary-soft: #fbece8;
+    --primary-foreground: #ffffff;
+    --gold: #ffe066;
+    --gold-strong: #f59e0b;
+    --gold-soft: #fff6d1;
+    --gold-foreground: #3d2400;
+
+    --canvas: #f6f4f3;
+    --surface: #ffffff;
+    --surface-muted: #f1eeec;
+    --line: #ebe6e3;
+    --line-strong: #d8d0cb;
+    --fg: #1b1412;
+    --muted: #675d58;
+    --subtle: #9b908a;
+
+    --success: #157a3c;
+    --success-soft: #e7f5ec;
+    --warning: #a85b06;
+    --warning-soft: #fff3df;
+    --danger: #d42020;
+    --danger-soft: #fdeceb;
+    --info: #1d4fd6;
+    --info-soft: #eaf0fe;
+
+    /* Skala font: desktop = default Tailwind, HP (< 640px) lebih ringkas. */
+    --fs-sm: 0.875rem;
+    --fs-base: 1rem;
+    --fs-lg: 1.125rem;
+    --fs-xl: 1.25rem;
+    --fs-2xl: 1.5rem;
+    --fs-3xl: 1.875rem;
+    --fs-4xl: 2.25rem;
+}
+
+@media (max-width: 639.98px) {
+    :root {
+        --fs-sm: 0.8125rem;
+        --fs-base: 0.9375rem;
+        --fs-lg: 1rem;
+        --fs-xl: 1.125rem;
+        --fs-2xl: 1.25rem;
+        --fs-3xl: 1.5rem;
+        --fs-4xl: 1.75rem;
+    }
+}
+
+.dark {
+    --canvas: #0f0a09;
+    --surface: #1a1210;
+    --surface-muted: #241a17;
+    --line: #2f2421;
+    --line-strong: #43342f;
+    --fg: #f5efec;
+    --muted: #b9aca6;
+    --subtle: #8a7b75;
+    --primary: #e0573a;
+    --primary-hover: #f06d50;
+    --primary-soft: #3a1710;
+    --gold-soft: #3a2c08;
+    --success-soft: #0f2a1a;
+    --warning-soft: #33220a;
+    --danger-soft: #3a1414;
+    --info-soft: #14203f;
+}
+
+@theme inline {
+    --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Poppins', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+    --color-ink: var(--ink);
+    --color-ink-soft: var(--ink-soft);
+    --color-primary: var(--primary);
+    --color-primary-hover: var(--primary-hover);
+    --color-primary-strong: var(--primary-strong);
+    --color-primary-soft: var(--primary-soft);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-gold: var(--gold);
+    --color-gold-strong: var(--gold-strong);
+    --color-gold-soft: var(--gold-soft);
+    --color-gold-foreground: var(--gold-foreground);
+
+    --color-canvas: var(--canvas);
+    --color-surface: var(--surface);
+    --color-surface-muted: var(--surface-muted);
+    --color-line: var(--line);
+    --color-line-strong: var(--line-strong);
+    --color-fg: var(--fg);
+    --color-muted: var(--muted);
+    --color-subtle: var(--subtle);
+
+    --color-success: var(--success);
+    --color-success-soft: var(--success-soft);
+    --color-warning: var(--warning);
+    --color-warning-soft: var(--warning-soft);
+    --color-danger: var(--danger);
+    --color-danger-soft: var(--danger-soft);
+    --color-info: var(--info);
+    --color-info-soft: var(--info-soft);
+
+    --text-sm: var(--fs-sm);
+    --text-sm--line-height: 1.45;
+    --text-base: var(--fs-base);
+    --text-base--line-height: 1.55;
+    --text-lg: var(--fs-lg);
+    --text-lg--line-height: 1.5;
+    --text-xl: var(--fs-xl);
+    --text-xl--line-height: 1.4;
+    --text-2xl: var(--fs-2xl);
+    --text-2xl--line-height: 1.3;
+    --text-3xl: var(--fs-3xl);
+    --text-3xl--line-height: 1.2;
+    --text-4xl: var(--fs-4xl);
+    --text-4xl--line-height: 1.15;
+
+    --radius-card: 20px;
+    --radius-panel: 24px;
+    --radius-control: 12px;
+
+    --shadow-float: 0 18px 40px -18px rgb(18 1 0 / 0.35), 0 2px 8px rgb(18 1 0 / 0.08);
+}
+
+@layer base {
+    html {
+        -webkit-text-size-adjust: 100%;
+    }
+
+    /* Semua tombol menampilkan kursor tangan saat di-hover (Tailwind 4 bawaannya cursor: default). */
+    button:not(:disabled),
+    [role='button']:not([aria-disabled='true']),
+    summary,
+    label[for],
+    input[type='checkbox']:not(:disabled),
+    input[type='radio']:not(:disabled),
+    input[type='file']:not(:disabled) {
+        cursor: pointer;
+    }
+
+    button:disabled,
+    [aria-disabled='true'] {
+        cursor: not-allowed;
+    }
+
+    body {
+        @apply bg-canvas font-sans text-fg antialiased;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-primary;
+    }
+
+    ::selection {
+        @apply bg-primary-soft text-fg;
+    }
+}
+
+@layer components {
+    /* Wrapper navbar & hero lama. Tidak membuat kotak sendiri, hanya memberi konteks CSS. */
+    .pn-legacy {
+        display: contents !important;
+    }
+
+    /* Kontainer website publik: selebar layar, hanya padding samping (tanpa batas max-width). */
+    .container-page {
+        @apply w-full px-4 sm:px-6 lg:px-10 2xl:px-14;
+    }
+
+    .card {
+        @apply rounded-card bg-surface ring-1 ring-line ring-inset;
+    }
+
+    .no-scrollbar {
+        scrollbar-width: none;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+
+    /* Konten HTML dari editor (berita, halaman, pengumuman). */
+    .prose-content {
+        @apply text-[15px] leading-relaxed text-fg sm:text-base;
+        overflow-wrap: anywhere;
+    }
+
+    .prose-content :where(p, ul, ol, table, blockquote, figure, iframe, pre) {
+        @apply my-4;
+    }
+
+    .prose-content :where(h1, h2, h3, h4) {
+        @apply mt-8 mb-3 font-display font-semibold tracking-tight text-fg;
+    }
+
+    .prose-content h2 {
+        @apply text-xl sm:text-2xl;
+    }
+
+    .prose-content h3 {
+        @apply text-lg sm:text-xl;
+    }
+
+    .prose-content a {
+        @apply font-medium text-primary underline decoration-primary/30 underline-offset-2 hover:decoration-primary;
+    }
+
+    .prose-content ul {
+        @apply list-disc pl-6;
+    }
+
+    .prose-content ol {
+        @apply list-decimal pl-6;
+    }
+
+    .prose-content img {
+        @apply h-auto max-w-full rounded-xl;
+    }
+
+    .prose-content iframe {
+        @apply aspect-video h-auto w-full rounded-xl;
+    }
+
+    .prose-content table {
+        @apply block w-full overflow-x-auto border-collapse text-sm;
+    }
+
+    .prose-content :where(td, th) {
+        @apply border border-line px-3 py-2 align-top;
+    }
+
+    .prose-content th {
+        @apply bg-surface-muted font-semibold;
+    }
+
+    .prose-content blockquote {
+        @apply border-l-4 border-primary/40 pl-4 text-muted italic;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}

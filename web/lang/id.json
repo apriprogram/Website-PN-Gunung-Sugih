@@ -1,0 +1,15 @@
+{
+    "Not Found": "Tidak Ditemukan",
+    "Page Expired": "Sesi Berakhir",
+    "Too Many Requests": "Terlalu Banyak Permintaan",
+    "Server Error": "Kesalahan Server",
+    "Service Unavailable": "Layanan Tidak Tersedia",
+    "Forbidden": "Akses Ditolak",
+    "Unauthorized": "Tidak Diizinkan",
+    "Payment Required": "Pembayaran Diperlukan",
+    "Go Home": "Ke Beranda",
+    "Previous": "Sebelumnya",
+    "Next": "Berikutnya",
+    "&laquo; Previous": "&laquo; Sebelumnya",
+    "Next &raquo;": "Berikutnya &raquo;"
+}
