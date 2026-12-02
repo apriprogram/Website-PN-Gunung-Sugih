@@ -4,10 +4,4 @@
 # Tidak ada perintah hapus data; migrasi database TIDAK dijalankan.
 deployment:
   tasks:
-    - export PHP=/opt/cpanel/ea-php82/root/usr/bin/php
-    - export APP=/home/pngs/pngs-app/web
-    - cd $APP && $PHP /opt/cpanel/composer/bin/composer install --no-dev --optimize-autoloader --no-interaction > /home/pngs/pngs-app-deploy.log 2>&1
-    - cd $APP && $PHP artisan optimize:clear >> /home/pngs/pngs-app-deploy.log 2>&1
-    - cd $APP && $PHP artisan config:cache >> /home/pngs/pngs-app-deploy.log 2>&1
-    - cd $APP && $PHP artisan route:cache >> /home/pngs/pngs-app-deploy.log 2>&1
-    - cd $APP && $PHP artisan view:cache >> /home/pngs/pngs-app-deploy.log 2>&1
+    - export PHP=/opt/cpanel/ea-php82/root/usr/bin/php; export APP=/home/pngs/pngs-app/web; export LOG=/home/pngs/pngs-app-deploy.log; export COMPOSER_HOME=/home/pngs/.composer; date > $LOG; C=$(command -v composer); if [ -z "$C" ] && [ -f /usr/local/bin/composer ]; then C=/usr/local/bin/composer; fi; if [ -z "$C" ]; then mkdir -p /home/pngs/bin; [ -f /home/pngs/bin/composer.phar ] || curl -sSL https://getcomposer.org/download/latest-stable/composer.phar -o /home/pngs/bin/composer.phar; C=/home/pngs/bin/composer.phar; fi; echo "composer: $C" >> $LOG; cd $APP && $PHP $C install --no-dev --optimize-autoloader --no-interaction >> $LOG 2>&1; $PHP artisan optimize:clear >> $LOG 2>&1; $PHP artisan config:cache >> $LOG 2>&1; $PHP artisan route:cache >> $LOG 2>&1; $PHP artisan view:cache >> $LOG 2>&1; echo SELESAI >> $LOG
