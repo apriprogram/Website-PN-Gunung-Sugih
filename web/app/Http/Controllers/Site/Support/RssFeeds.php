@@ -10,6 +10,9 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use DOMDocument;
+use DOMElement;
+use DOMXPath;
 use SimpleXMLElement;
 use Throwable;
 
@@ -31,7 +34,7 @@ final class RssFeeds
 
     private const MAX_ITEMS = 5;
 
-    /** @var array<string, array{title: string, url: string, source: string, sourceLabel: string}> */
+    /** @var array<string, array{title: string, url: string, source: string, sourceLabel: string, format?: string, ttl?: int}> */
     public const FEEDS = [
         'berita-ma' => [
             'title' => 'Berita Mahkamah Agung',
@@ -57,6 +60,16 @@ final class RssFeeds
             'source' => 'https://badilum.mahkamahagung.go.id/',
             'sourceLabel' => 'badilum.mahkamahagung.go.id',
         ],
+        // PT Tanjung Karang tidak menyediakan RSS/API: daftar dibaca dari tabel halaman pengumumannya,
+        // disegarkan tiap 15 menit agar tetap sinkron.
+        'pengumuman-pt' => [
+            'title' => 'Pengumuman Pengadilan Tinggi Tanjung Karang',
+            'url' => 'https://pt-tanjungkarang.go.id/layanan-publik/pengumuman',
+            'source' => 'https://pt-tanjungkarang.go.id/layanan-publik/pengumuman',
+            'sourceLabel' => 'pt-tanjungkarang.go.id',
+            'format' => 'html',
+            'ttl' => 15,
+        ],
     ];
 
     /**
@@ -78,7 +91,7 @@ final class RssFeeds
         if ($missing !== []) {
             foreach ($this->fetch($missing) as $key => $feedItems) {
                 $items[$key] = $feedItems;
-                $ttl = $feedItems === null ? self::FAILURE_TTL_MINUTES : self::SUCCESS_TTL_MINUTES;
+                $ttl = $feedItems === null ? self::FAILURE_TTL_MINUTES : (self::FEEDS[$key]['ttl'] ?? self::SUCCESS_TTL_MINUTES);
                 Cache::put(self::CACHE_PREFIX.$key, ['items' => $feedItems], now()->addMinutes($ttl));
             }
         }
@@ -110,7 +123,10 @@ final class RssFeeds
                     $requests[] = $pool->as($key)
                         ->timeout(self::TIMEOUT_SECONDS)
                         ->connectTimeout(self::TIMEOUT_SECONDS)
-                        ->withHeaders(['Accept' => 'application/rss+xml, application/xml, text/xml'])
+                        ->withHeaders([
+                            'Accept' => 'application/rss+xml, application/xml, text/xml, text/html',
+                            'User-Agent' => 'Mozilla/5.0 (compatible; PNGunungSugihWeb/1.0)',
+                        ])
                         ->get(self::FEEDS[$key]['url']);
                 }
 
@@ -125,7 +141,9 @@ final class RssFeeds
         $result = [];
         foreach ($keys as $key) {
             $response = $responses[$key] ?? null;
-            $result[$key] = $response instanceof Response && $response->successful() ? $this->parse($response->body()) : null;
+            $body = $response instanceof Response && $response->successful() ? $response->body() : null;
+            $isHtml = (self::FEEDS[$key]['format'] ?? 'rss') === 'html';
+            $result[$key] = $body === null ? null : ($isHtml ? $this->parseAnnouncementTable($body) : $this->parse($body));
 
             if ($result[$key] === null) {
                 Log::warning('RSS: feed tidak dapat dibaca', ['feed' => $key]);
@@ -169,6 +187,77 @@ final class RssFeeds
         }
 
         return $items;
+    }
+
+    /**
+     * Halaman pengumuman PT Tanjung Karang: tiap baris tabel berisi judul (span tebal), tanggal (abbr,
+     * mis. "30 Oktober 2026") dan tombol "Lihat" (tautan detail). Bila struktur berubah/kosong → null.
+     *
+     * @return list<array{title: string, link: string, date: string|null}>|null
+     */
+    public function parseAnnouncementTable(string $html): ?array
+    {
+        if (trim($html) === '') {
+            return null;
+        }
+
+        $previous = libxml_use_internal_errors(true);
+        try {
+            $dom = new DOMDocument();
+            $loaded = $dom->loadHTML('<?xml encoding="UTF-8">'.$html, LIBXML_NONET);
+        } finally {
+            libxml_clear_errors();
+            libxml_use_internal_errors($previous);
+        }
+        if (! $loaded) {
+            return null;
+        }
+
+        $xpath = new DOMXPath($dom);
+        $rows = $xpath->query('//table//tbody/tr');
+        if ($rows === false) {
+            return null;
+        }
+
+        $items = [];
+        foreach ($rows as $row) {
+            $titleNode = $xpath->query('.//span[contains(concat(" ", normalize-space(@class), " "), " font-weight-bold ")]', $row);
+            $linkNode = $xpath->query('.//a[@href]', $row);
+            $dateNode = $xpath->query('.//abbr', $row);
+
+            $title = trim((string) preg_replace('/\s+/u', ' ', $titleNode !== false ? (string) $titleNode->item(0)?->textContent : ''));
+            $anchor = $linkNode !== false ? $linkNode->item(0) : null;
+            $link = $anchor instanceof DOMElement ? trim($anchor->getAttribute('href')) : '';
+            if ($title === '' || preg_match('#^https?://#i', $link) !== 1) {
+                continue;
+            }
+
+            $date = $dateNode !== false ? (string) $dateNode->item(0)?->textContent : '';
+            $items[] = ['title' => $title, 'link' => $link, 'date' => $this->indonesianDate($date)];
+            if (count($items) >= self::MAX_ITEMS) {
+                break;
+            }
+        }
+
+        return $items === [] ? null : $items;
+    }
+
+    /** "30 Oktober 2026" → ISO 8601 (null bila tidak dikenali). */
+    private function indonesianDate(string $value): ?string
+    {
+        $months = [
+            'januari' => 1, 'februari' => 2, 'maret' => 3, 'april' => 4, 'mei' => 5, 'juni' => 6,
+            'juli' => 7, 'agustus' => 8, 'september' => 9, 'oktober' => 10, 'november' => 11, 'desember' => 12,
+        ];
+        if (preg_match('/(\d{1,2})\s+([a-z]+)\s+(\d{4})/i', trim($value), $match) !== 1) {
+            return null;
+        }
+        $month = $months[strtolower($match[2])] ?? null;
+        if ($month === null) {
+            return null;
+        }
+
+        return Carbon::create((int) $match[3], $month, (int) $match[1])?->toIso8601String();
     }
 
     private function date(string $value): ?string

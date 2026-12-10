@@ -42,6 +42,12 @@ final class MediaStorage
         'dokumen' => self::DOCUMENTS,
     ];
 
+    /** Sisi terpanjang gambar setelah dikonversi (px). Foto lebih besar diperkecil proporsional. */
+    private const MAX_DIMENSION = 2560;
+
+    /** Kualitas WebP hasil konversi (0-100). */
+    private const WEBP_QUALITY = 88;
+
     /** Panjang maksimal nama file (kolom legacy umumnya varchar(100)). */
     private const MAX_NAME = 100;
 
@@ -50,8 +56,16 @@ final class MediaStorage
         $folder = trim($folder, '/');
         $extension = $this->safeExtension($file, $folder);
         $base = $prefix !== null && $prefix !== '' ? Str::limit(Str::slug($prefix), 40, '').'-' : '';
-        $name = $base.Str::lower((string) Str::ulid()).'.'.$extension;
+        $stem = $base.Str::lower((string) Str::ulid());
 
+        $webp = $this->toWebp($file, $folder, $extension);
+        if ($webp !== null) {
+            Storage::disk(self::DISK)->put($folder.'/'.$stem.'.webp', $webp);
+
+            return $stem.'.webp';
+        }
+
+        $name = $stem.'.'.$extension;
         Storage::disk(self::DISK)->putFileAs($folder, $file, $name);
 
         return $name;
@@ -69,6 +83,83 @@ final class MediaStorage
         Storage::disk(self::DISK)->putFileAs($folder, $file, $name);
 
         return $name;
+    }
+
+    /**
+     * Konversi foto JPG/PNG/WebP ke WebP (diperkecil bila lebih dari MAX_DIMENSION) agar website ringan.
+     * Hanya untuk folder yang mengizinkan webp. GIF tidak dikonversi (bisa animasi). Mengembalikan null
+     * (simpan file asli) bila GD tanpa dukungan WebP, gambar gagal dibaca, atau hasilnya tidak lebih kecil.
+     */
+    private function toWebp(UploadedFile $file, string $folder, string $extension): ?string
+    {
+        if (! in_array($extension, ['jpg', 'png', 'webp'], true)
+            || ! in_array('webp', self::ALLOWED[$folder] ?? self::IMAGES, true)
+            || ! function_exists('imagewebp')) {
+            return null;
+        }
+
+        try {
+            $contents = (string) file_get_contents($file->getRealPath());
+            $source = @imagecreatefromstring($contents);
+            if ($source === false) {
+                return null;
+            }
+
+            if ($extension === 'jpg' && function_exists('exif_read_data')) {
+                $source = $this->applyExifOrientation($source, $file->getRealPath());
+            }
+
+            $width = imagesx($source);
+            $height = imagesy($source);
+            $scale = min(1, self::MAX_DIMENSION / max($width, $height));
+            $image = $source;
+            if ($scale < 1) {
+                $image = imagescale($source, max(1, (int) round($width * $scale)), max(1, (int) round($height * $scale)), IMG_BICUBIC);
+                imagedestroy($source);
+                if ($image === false) {
+                    return null;
+                }
+            }
+
+            imagepalettetotruecolor($image);
+            imagealphablending($image, false);
+            imagesavealpha($image, true);
+
+            ob_start();
+            $ok = imagewebp($image, null, self::WEBP_QUALITY);
+            $webp = (string) ob_get_clean();
+            imagedestroy($image);
+
+            if (! $ok || $webp === '' || ($scale >= 1 && strlen($webp) >= strlen($contents))) {
+                return null;
+            }
+
+            return $webp;
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    /** Putar foto JPG sesuai tag EXIF Orientation (foto HP sering tersimpan miring). */
+    private function applyExifOrientation(\GdImage $image, string $path): \GdImage
+    {
+        $exif = @exif_read_data($path);
+        $angle = match ((int) ($exif['Orientation'] ?? 1)) {
+            3 => 180,
+            6 => -90,
+            8 => 90,
+            default => 0,
+        };
+        if ($angle === 0) {
+            return $image;
+        }
+        $rotated = imagerotate($image, $angle, 0);
+        if ($rotated === false) {
+            return $image;
+        }
+        imagedestroy($image);
+
+        return $rotated;
     }
 
     public function delete(string $folder, ?string $filename): void

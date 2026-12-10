@@ -1,3 +1,4 @@
+import { HeroNetwork } from './hero-network';
 import { usePage } from '@inertiajs/react';
 import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
@@ -13,8 +14,12 @@ import { usePrefersReducedMotion } from './use-prefers-reduced-motion';
 const AUTOPLAY_MS = 7000;
 const SWIPE_THRESHOLD = 48;
 /* Foto gedung (sama dengan latar halaman login): cadangan bila gambar slide kosong/gagal dimuat. */
-const FALLBACK_IMAGE = '/assets/images/gedung-pn-gunung-sugih.jpg';
-const CARD_IMAGE = '/assets/images/gedung-pn-gunung-sugih.jpg';
+const FALLBACK_IMAGE = '/assets/images/gedung-pn-gunung-sugih.webp';
+const CARD_IMAGE = '/assets/images/gedung-pn-gunung-sugih.webp';
+
+/** Panah slide khusus HP: di tepi kiri/kanan kartu foto. */
+const MOBILE_ARROW =
+    'absolute z-20 flex size-7 -translate-y-1/2 items-center justify-center rounded-full bg-ink/55 text-white ring-[1.5px] ring-white/35 backdrop-blur-[2px] ring-inset transition-[top,background-color,color] duration-500 active:bg-white active:text-primary sm:hidden';
 
 /* Panah slide di sisi kiri/kanan hero: bulat, garis putih tipis, isi putih saat hover. */
 const ARROW =
@@ -56,6 +61,27 @@ export function HeroSlider({ slides, quickLinks, background }: Props) {
 
     const goTo = useCallback((index: number) => setCurrent(((index % total) + total) % total), [total]);
 
+    // Panah HP: satu pasang tombol tetap (tidak ikut animasi slide), diposisikan di tengah tinggi kartu foto aktif.
+    const gridRef = useRef<HTMLDivElement>(null);
+    const [arrowTop, setArrowTop] = useState<number | null>(null);
+    useEffect(() => {
+        const measure = () => {
+            const grid = gridRef.current;
+            const card = grid?.querySelector<HTMLElement>('[data-active="true"] [data-hero-card]');
+            if (!grid || !card) return;
+            let top = 0;
+            let el: HTMLElement | null = card;
+            while (el && el !== grid) {
+                top += el.offsetTop;
+                el = el.offsetParent as HTMLElement | null;
+            }
+            setArrowTop(top + card.offsetHeight / 2);
+        };
+        measure();
+        window.addEventListener('resize', measure);
+        return () => window.removeEventListener('resize', measure);
+    }, [current]);
+
     useEffect(() => {
         const handleVisibility = () => setPageHidden(document.hidden);
         document.addEventListener('visibilitychange', handleVisibility);
@@ -80,7 +106,7 @@ export function HeroSlider({ slides, quickLinks, background }: Props) {
         <section
             aria-roledescription="carousel"
             aria-label="Sorotan Pengadilan Negeri Gunung Sugih"
-            className="hero-section relative isolate flex flex-col overflow-hidden bg-primary text-white min-h-[calc(100svh-3.5rem)] md:min-h-[calc(100svh-6.25rem)] xl:min-h-[calc(100svh-10.75rem)]"
+            className="hero-section relative isolate flex flex-col overflow-clip bg-primary text-white min-h-[calc(100svh-3.5rem)] md:min-h-[calc(100svh-6.25rem)] xl:min-h-[calc(100svh-10.75rem)]"
             style={{ '--autoplay': `${AUTOPLAY_MS}ms` } as CSSProperties}
         >
             <div
@@ -90,6 +116,7 @@ export function HeroSlider({ slides, quickLinks, background }: Props) {
             />
             {/* Foto latar pilihan admin diberi lapisan gelap agar teks putih tetap terbaca. */}
             {background && <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-r from-ink/85 via-ink/55 to-ink/35" />}
+            <HeroNetwork />
             <h1 className="sr-only" translate="no">
                 {site.name}
             </h1>
@@ -132,7 +159,8 @@ export function HeroSlider({ slides, quickLinks, background }: Props) {
                     )}
 
                     <div
-                        className="grid lg:col-span-2"
+                        ref={gridRef}
+                        className="relative grid lg:col-span-2"
                         onTouchStart={(event) => {
                             touchStart.current = event.touches[0].clientX;
                         }}
@@ -181,26 +209,26 @@ export function HeroSlider({ slides, quickLinks, background }: Props) {
                                                 ))}
                                         </h2>
                                         <p
-                                            className="hero-rise mt-4 line-clamp-3 max-w-[52ch] text-[14px] leading-relaxed text-pretty text-white/85 [text-shadow:0_1px_2px_rgb(18_1_0/.3)] sm:mt-5 sm:line-clamp-4 sm:text-[15px] lg:text-[16px] lg:leading-[1.6]"
+                                            className="hero-rise mt-3 line-clamp-3 max-w-[52ch] text-[12.5px] leading-relaxed text-pretty text-white/85 [text-shadow:0_1px_2px_rgb(18_1_0/.3)] sm:mt-5 sm:line-clamp-4 sm:text-[15px] lg:text-[16px] lg:leading-[1.6]"
                                             style={{ '--i': 1 } as CSSProperties}
                                         >
                                             {slide.description}
                                         </p>
                                         {/* Tombol: pill putih (tautan utama) + lingkaran berpanah ↗ yang mewakili tautan kedua ("Pelajari Selengkapnya"). */}
-                                        <div className="hero-rise mt-6 flex sm:mt-8 items-center gap-1.5" style={{ '--i': 2 } as CSSProperties}>
+                                        <div className="hero-static mt-6 flex items-center gap-1.5 sm:mt-8">
                                             <SmartLink
                                                 href={slide.primaryUrl}
-                                                className="inline-flex h-11 items-center justify-center rounded-full bg-white px-5 pt-px text-[14px] leading-none font-semibold text-ink transition-colors hover:bg-gold hover:text-gold-foreground"
+                                                className="inline-flex h-9 shrink-0 items-center justify-center rounded-full bg-white px-4 pt-px text-[13px] whitespace-nowrap sm:h-11 sm:px-5 sm:text-[14px] leading-none font-semibold text-ink transition-colors hover:bg-gold hover:text-gold-foreground"
                                             >
                                                 {slide.primaryLabel}
                                             </SmartLink>
                                             <SmartLink
                                                 href={slide.secondaryUrl}
                                                 title={slide.secondaryLabel}
-                                                className="group inline-flex h-11 items-center justify-center gap-2 rounded-full border-[1.5px] border-white/35 bg-transparent px-5 pt-px text-[14px] leading-none font-semibold text-white transition-colors hover:border-gold hover:text-gold"
+                                                className="group inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border-[1.5px] border-white/35 bg-transparent px-4 pt-px text-[13px] whitespace-nowrap sm:h-11 sm:gap-2 sm:px-5 sm:text-[14px] leading-none font-semibold text-white transition-colors hover:border-gold hover:text-gold"
                                             >
                                                 Selengkapnya
-                                                <ArrowUpRight className="size-[18px] transition-transform duration-300 group-hover:rotate-45 motion-reduce:transition-none" aria-hidden />
+                                                <ArrowUpRight className="size-4 sm:size-[18px] transition-transform duration-300 group-hover:rotate-45 motion-reduce:transition-none" aria-hidden />
                                             </SmartLink>
                                         </div>
                                     </div>
@@ -215,6 +243,7 @@ export function HeroSlider({ slides, quickLinks, background }: Props) {
                                         {/* Gambar ikut menjadi tautan ke link tombol panah (duplikat untuk mouse; keyboard memakai tombol panah). */}
                                         <SmartLink
                                             href={slide.secondaryUrl}
+                                            data-hero-card
                                             tabIndex={-1}
                                             aria-hidden
                                             className="relative block aspect-video cursor-pointer overflow-hidden rounded-[20px] sm:rounded-[24px] shadow-[0_30px_60px_-25px_rgb(0_0_0/.7)] max-sm:aspect-[16/10]"
@@ -232,18 +261,24 @@ export function HeroSlider({ slides, quickLinks, background }: Props) {
                                             />
                                         </SmartLink>
                                         {/* Garis emas berputar mengelilingi kartu foto (animasi .hero-orbit di site.css). */}
-                                        <svg aria-hidden className="pointer-events-none absolute -inset-[3px] h-[calc(100%+6px)] w-[calc(100%+6px)] overflow-visible" viewBox="0 0 486 276" preserveAspectRatio="none">
-                                            <rect className="hero-orbit" x="1.5" y="1.5" width="483" height="273" rx="24" pathLength={1000} />
-                                            <rect className="hero-orbit hero-orbit-mid" x="1.5" y="1.5" width="483" height="273" rx="24" pathLength={1000} />
-                                            <rect className="hero-orbit hero-orbit-core" x="1.5" y="1.5" width="483" height="273" rx="24" pathLength={1000} />
-                                            <rect className="hero-orbit hero-orbit-2" x="1.5" y="1.5" width="483" height="273" rx="24" pathLength={1000} />
-                                            <rect className="hero-orbit hero-orbit-mid hero-orbit-2" x="1.5" y="1.5" width="483" height="273" rx="24" pathLength={1000} />
-                                            <rect className="hero-orbit hero-orbit-core hero-orbit-2" x="1.5" y="1.5" width="483" height="273" rx="24" pathLength={1000} />
+                                        <svg aria-hidden className="hero-orbit-frame pointer-events-none absolute inset-0 size-full overflow-visible">
+                                            <rect className="hero-orbit" pathLength={1000} />
+                                            <rect className="hero-orbit hero-orbit-2" pathLength={1000} />
                                         </svg>
                                     </div>
                                 </div>
                             );
                         })}
+                        {total > 1 && arrowTop !== null && (
+                            <>
+                                <button type="button" onClick={() => goTo(current - 1)} aria-label="Slide sebelumnya" className={cn(MOBILE_ARROW, '-left-3')} style={{ top: arrowTop }}>
+                                    <ChevronLeft className="size-3.5" />
+                                </button>
+                                <button type="button" onClick={() => goTo(current + 1)} aria-label="Slide berikutnya" className={cn(MOBILE_ARROW, '-right-3')} style={{ top: arrowTop }}>
+                                    <ChevronRight className="size-3.5" />
+                                </button>
+                            </>
+                        )}
                     </div>
                 </div>
 
@@ -254,15 +289,21 @@ export function HeroSlider({ slides, quickLinks, background }: Props) {
                   Di HP deret datar dengan snap per kartu dan tepi memudar sebagai isyarat bisa digeser.
                 */}
                 <nav aria-label="Aplikasi layanan Mahkamah Agung" className="-mx-5 mt-4 sm:mt-6 sm:-mx-20 lg:-mx-24 min-[1720px]:!-mx-8">
-                    <ul className="service-arc flex justify-center-safe overflow-x-auto overscroll-x-contain px-4 pt-6 pb-8 sm:px-6 lg:px-10 2xl:px-14">
-                        {quickLinks.map((link) => (
-                            <li key={link.label} className="relative -mr-2.5 shrink-0 last:mr-0">
+                    <ul className="service-arc flex justify-center-safe overflow-x-auto overscroll-x-contain px-4 pt-4 pb-6 sm:pt-6 sm:pb-8 sm:px-6 lg:px-10 2xl:px-14">
+                        {/* Di HP daftar digandakan agar bisa berjalan otomatis tanpa putus (.service-arc di site.css). */}
+                        {[...quickLinks.map((link) => ({ link, clone: false })), ...quickLinks.map((link) => ({ link, clone: true }))].map(({ link, clone }, index) => (
+                            <li
+                                key={`${clone ? 'c' : 'o'}-${link.label}-${index}`}
+                                aria-hidden={clone || undefined}
+                                className={cn('relative -mr-2.5 shrink-0 sm:last:mr-0', clone && 'service-clone sm:hidden')}
+                            >
                                 <SmartLink
                                     href={link.url}
-                                    className="service-card group flex h-24 w-[132px] flex-col items-start justify-center gap-2 rounded-[14px] bg-surface-muted px-3.5 text-fg ring-1 ring-black/5 ring-inset hover:bg-surface xl:h-[100px] xl:w-[126px] xl:px-3 2xl:h-28 2xl:w-[146px] 2xl:px-3.5 min-[120rem]:h-[132px] min-[120rem]:w-[180px] min-[120rem]:gap-2.5 min-[120rem]:px-5"
+                                    tabIndex={clone ? -1 : undefined}
+                                    className="service-card group flex h-[72px] w-[100px] flex-col items-start justify-center gap-1.5 rounded-[12px] bg-surface-muted px-2.5 sm:h-24 sm:w-[132px] sm:gap-2 sm:rounded-[14px] sm:px-3.5 text-fg ring-1 ring-black/5 ring-inset hover:bg-surface xl:h-[100px] xl:w-[126px] xl:px-3 2xl:h-28 2xl:w-[146px] 2xl:px-3.5 min-[120rem]:h-[132px] min-[120rem]:w-[180px] min-[120rem]:gap-2.5 min-[120rem]:px-5"
                                 >
-                                    <i aria-hidden className={cn(link.icon ?? 'fa-solid fa-circle-check', 'text-xl leading-none text-primary 2xl:text-[22px] min-[120rem]:text-[26px]')} />
-                                    <NoTranslate className="min-w-0 font-display text-[14px] leading-tight font-semibold transition-colors group-hover:text-primary min-[120rem]:text-[17px]">
+                                    <i aria-hidden className={cn(link.icon ?? 'fa-solid fa-circle-check', 'text-base leading-none text-primary sm:text-xl 2xl:text-[22px] min-[120rem]:text-[26px]')} />
+                                    <NoTranslate className="min-w-0 font-display text-[12px] leading-tight sm:text-[14px] font-semibold transition-colors group-hover:text-primary min-[120rem]:text-[17px]">
                                         {link.label}
                                     </NoTranslate>
                                 </SmartLink>

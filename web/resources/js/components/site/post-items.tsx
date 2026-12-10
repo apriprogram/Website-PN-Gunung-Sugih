@@ -24,7 +24,7 @@ export function NewsCard({ post, headingLevel = 'h3', priority = false }: { post
             </div>
             <div className="flex flex-1 flex-col gap-2 pt-4">
                 <PostMeta post={post} />
-                <Heading className="font-display text-[15px] leading-snug font-semibold text-fg sm:text-base">
+                <Heading className="font-display text-[13.5px] leading-snug font-semibold text-fg sm:text-base">
                     <Link href={post.url} className="line-clamp-3 transition-colors group-hover:text-primary after:absolute after:inset-0 after:content-['']">
                         {post.title}
                     </Link>
@@ -89,12 +89,12 @@ export function FeaturedNews({ posts }: { posts: PostCard[] }) {
                             <div className="flex flex-col gap-3">
                                 <span className="inline-flex w-fit items-center rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-primary uppercase">Berita terbaru</span>
                                 <PostMeta post={post} />
-                                <h3 className="font-display text-xl leading-snug font-semibold text-balance text-fg sm:text-2xl lg:text-[26px]">
+                                <h3 className="font-display text-[15.5px] leading-snug font-semibold text-balance text-fg sm:text-2xl lg:text-[26px]">
                                     <Link href={post.url} className="line-clamp-3 transition-colors group-hover:text-primary after:absolute after:inset-0 after:content-['']">
                                         {post.title}
                                     </Link>
                                 </h3>
-                                {post.excerpt && <p className="line-clamp-3 text-sm leading-relaxed text-muted sm:text-[15px]">{post.excerpt}</p>}
+                                {post.excerpt && <p className="line-clamp-3 text-[12.5px] leading-relaxed text-muted sm:text-[15px]">{post.excerpt}</p>}
                                 <span className="mt-1 inline-flex items-center gap-1.5 text-[13px] font-semibold text-primary">
                                     Baca selengkapnya <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
                                 </span>

@@ -127,19 +127,19 @@ export function CourtSchedule({ initial, syncUrl = false, scrollable = true }: P
     return (
         <div className="card overflow-hidden">
             {/* Header hijau pengadilan (#003A1E): navigasi tanggal & pilihan cepat. */}
-            <div className="flex flex-col gap-3 bg-[#003A1E] p-4 text-white sm:flex-row sm:items-center sm:justify-between sm:px-5">
+            <div className="flex flex-col gap-2.5 bg-[#003A1E] p-3 text-white sm:gap-3 sm:p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                 <div className="flex items-center gap-1.5">
                     <button
                         type="button"
                         onClick={() => load(shiftDays(schedule.date, -1))}
                         aria-label="Hari sebelumnya"
-                        className="flex size-10 items-center justify-center rounded-full text-white/85 ring-1 ring-white/30 ring-inset transition-colors hover:bg-white hover:text-[#003A1E]"
+                        className="flex size-8 shrink-0 items-center justify-center rounded-full text-white/85 sm:size-10 ring-1 ring-white/30 ring-inset transition-colors hover:bg-white hover:text-[#003A1E]"
                     >
                         <ChevronLeft className="size-4" />
                     </button>
                     <div className="min-w-0 px-1.5">
-                        <p className="text-[11px] font-semibold tracking-[0.14em] text-[#9fd8b6] uppercase">Tanggal sidang</p>
-                        <p className="truncate text-sm font-semibold text-white" aria-live="polite">
+                        <p className="text-[10px] font-semibold tracking-[0.14em] text-[#9fd8b6] uppercase sm:text-[11px]">Tanggal sidang</p>
+                        <p className="truncate text-[13px] font-semibold text-white sm:text-sm" aria-live="polite">
                             {formatLongDate(parseIso(schedule.date))}
                         </p>
                     </div>
@@ -147,7 +147,7 @@ export function CourtSchedule({ initial, syncUrl = false, scrollable = true }: P
                         type="button"
                         onClick={() => load(shiftDays(schedule.date, 1))}
                         aria-label="Hari berikutnya"
-                        className="flex size-10 items-center justify-center rounded-full text-white/85 ring-1 ring-white/30 ring-inset transition-colors hover:bg-white hover:text-[#003A1E]"
+                        className="flex size-8 shrink-0 items-center justify-center rounded-full text-white/85 sm:size-10 ring-1 ring-white/30 ring-inset transition-colors hover:bg-white hover:text-[#003A1E]"
                     >
                         <ChevronRight className="size-4" />
                     </button>
@@ -160,14 +160,14 @@ export function CourtSchedule({ initial, syncUrl = false, scrollable = true }: P
                             onClick={() => load(item.value)}
                             aria-pressed={schedule.date === item.value}
                             className={cn(
-                                'h-9 rounded-full px-3.5 text-[13px] font-medium transition-colors',
+                                'h-8 rounded-full px-3 text-[12px] font-medium transition-colors sm:h-9 sm:px-3.5 sm:text-[13px]',
                                 schedule.date === item.value ? 'bg-gold text-gold-foreground' : 'bg-white/10 text-white/85 ring-1 ring-white/20 ring-inset hover:bg-white/20 hover:text-white',
                             )}
                         >
                             {item.label}
                         </button>
                     ))}
-                    <DatePicker compact clearable={false} aria-label="Pilih tanggal sidang" className="w-40" value={schedule.date} onChange={(event) => event.target.value && load(event.target.value)} />
+                    <DatePicker compact clearable={false} aria-label="Pilih tanggal sidang" className="w-[8.5rem] sm:w-40" value={schedule.date} onChange={(event) => event.target.value && load(event.target.value)} />
                 </div>
             </div>
 
@@ -261,7 +261,7 @@ export function CourtSchedule({ initial, syncUrl = false, scrollable = true }: P
 
             <ScheduleDialog item={selected} onClose={() => setSelected(null)} />
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-3 text-xs text-muted">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-3 py-2.5 text-[11px] text-muted sm:px-4 sm:py-3 sm:text-xs">
                 <span>
                     {schedule.available && schedule.items.length > 0 && (
                         <span className="mr-2 inline-flex items-center gap-1.5">
@@ -326,7 +326,7 @@ function ScheduleDialog({ item, onClose }: { item: ScheduleItem | null; onClose:
 
     return (
         <Dialog open={item !== null} onClose={onClose} className="relative z-[60]">
-            <DialogBackdrop transition className="fixed inset-0 bg-ink/60 backdrop-blur-sm transition-opacity duration-200 data-closed:opacity-0" />
+            <DialogBackdrop transition className="fixed inset-0 bg-ink/60 transition-opacity duration-200 data-closed:opacity-0" />
             <div className="fixed inset-0 flex items-end justify-center p-0 sm:items-center sm:p-4">
                 <DialogPanel
                     transition
@@ -343,7 +343,7 @@ function ScheduleDialog({ item, onClose }: { item: ScheduleItem | null; onClose:
                                     </span>
                                 </div>
                                 <div className="min-w-0 flex-1">
-                                    <p className="text-[11px] font-semibold tracking-[0.14em] text-[#9fd8b6] uppercase">Detail sidang</p>
+                                    <p className="text-[10px] font-semibold tracking-[0.14em] text-[#9fd8b6] uppercase sm:text-[11px]">Detail sidang</p>
                                     <DialogTitle className="mt-1 font-display text-lg leading-snug font-semibold break-words">{shown.caseNumber}</DialogTitle>
                                     {shown.caseType && <p className="text-[13px] text-white/75">{shown.caseType}</p>}
                                 </div>
@@ -395,13 +395,13 @@ function DetailRow({ icon, label, children }: { icon: ReactNode; label: string; 
 
 function ScheduleMessage({ title, description, sippUrl, children }: { title: string; description: string; sippUrl: string; children?: ReactNode }) {
     return (
-        <div className="flex flex-col items-center gap-3 px-4 py-10 text-center">
-            <span className="flex size-12 items-center justify-center rounded-2xl bg-surface-muted text-subtle">
-                <CalendarX2 className="size-6" aria-hidden />
+        <div className="flex flex-col items-center gap-2.5 px-4 py-7 text-center sm:gap-3 sm:py-10">
+            <span className="flex size-10 items-center justify-center rounded-xl bg-surface-muted text-subtle sm:size-12 sm:rounded-2xl">
+                <CalendarX2 className="size-5 sm:size-6" aria-hidden />
             </span>
             <div>
-                <p className="text-sm font-semibold text-fg">{title}</p>
-                <p className="mt-1 max-w-sm text-[13px] text-muted">{description}</p>
+                <p className="text-[13px] font-semibold text-fg sm:text-sm">{title}</p>
+                <p className="mt-1 max-w-sm text-[12px] leading-relaxed text-muted sm:text-[13px]">{description}</p>
             </div>
             {children}
             <a href={sippUrl} target="_blank" rel="noopener noreferrer" className={cn(buttonClasses({ variant: children ? 'ghost' : 'secondary', size: 'sm' }), children && 'text-primary')}>

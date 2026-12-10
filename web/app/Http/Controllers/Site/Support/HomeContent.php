@@ -36,7 +36,7 @@ final class HomeContent
     private const MAX_SLIDES = 20;
 
     /** Foto gedung tanpa teks/logo: gambar kartu hero bila file slide tidak ada di server media. */
-    private const FALLBACK_IMAGE = '/assets/images/gedung-pn-gunung-sugih.jpg';
+    private const FALLBACK_IMAGE = '/assets/images/gedung-pn-gunung-sugih.webp';
 
     private const POST_CARD_COLUMNS = ['id_post', 'title', 'title_slug', 'kategori', 'image', 'date_post', 'hits'];
 

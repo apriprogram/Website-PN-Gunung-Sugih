@@ -70,7 +70,7 @@ export function DatePicker({ value, onChange, min, max, placeholder = 'Pilih tan
                 className={cn(
                     controlClasses,
                     'group flex items-center justify-between gap-2 text-left data-open:ring-2 data-open:ring-primary',
-                    compact ? 'h-9 rounded-full pr-2.5 pl-3 text-[13px]' : 'h-11 pr-3 pl-3.5',
+                    compact ? 'h-8 rounded-full pr-2.5 pl-3 !text-[12px] sm:h-9 sm:!text-[13px]' : 'h-11 pr-3 pl-3.5',
                 )}
             >
                 <span className={cn('truncate', !label && 'text-subtle')}>{label ?? placeholder}</span>

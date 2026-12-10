@@ -1,7 +1,7 @@
 import { Dialog, DialogBackdrop, DialogPanel } from '@headlessui/react';
 import { Link, router, usePage } from '@inertiajs/react';
-import { ArrowUpRight, ChevronDown, ChevronRight, Clock, Mail, Menu, Phone, Search, X } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { ArrowUpRight, CalendarDays, ChevronDown, ChevronRight, Clock, Mail, Menu, Phone, Search, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 
 import { cn } from '@/lib/cn';
@@ -56,11 +56,24 @@ const LEVEL_SHOW = [
  * Di bawah 1280px: baris identitas sticky + tombol "Menu" membuka laci akordeon.
  */
 export function SiteHeader() {
-    const { site } = usePage<SitePageProps>().props;
+    const { site, app } = usePage<SitePageProps>().props;
     const isItemActive = useActiveMatcher();
     const [drawerOpen, setDrawerOpen] = useState(false);
 
     useEffect(() => router.on('navigate', () => setDrawerOpen(false)), []);
+
+    // Bar merah desktop sudah menempel di atas (baris identitas tergulir) → tampilkan logo kecil di kiri menu.
+    const redBar = useRef<HTMLDivElement>(null);
+    const [stuck, setStuck] = useState(false);
+    useEffect(() => {
+        const onScroll = () => {
+            const bar = redBar.current;
+            if (bar) setStuck(bar.getBoundingClientRect().top <= 0 && window.scrollY > 40);
+        };
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+    }, []);
 
     const total = site.menu.length;
     const hours = site.workHours[0];
@@ -101,7 +114,7 @@ export function SiteHeader() {
             </div>
 
             {/* Baris identitas (sticky di HP/tablet). */}
-            <div className="site-header sticky top-0 z-[1200] border-b border-line bg-white/95 backdrop-blur-md xl:static xl:z-auto xl:border-b-0 xl:bg-white xl:backdrop-blur-none">
+            <div className="site-header sticky top-0 z-[1200] border-b border-line bg-white xl:static xl:z-auto xl:border-b-0">
                 <div className="mx-auto flex h-14 sm:h-16 w-full max-w-[1520px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 xl:h-[84px]">
                     <Brand />
 
@@ -123,8 +136,30 @@ export function SiteHeader() {
             </div>
 
             {/* Bar menu merah (desktop), menempel di atas saat digulir. */}
-            <div className="site-header sticky top-0 z-[1200] hidden bg-[linear-gradient(90deg,var(--primary-hover),var(--primary)_45%,var(--primary-hover))] text-white shadow-[0_6px_18px_-10px_rgb(18_1_0/.55)] xl:block" data-solid="false">
+            <div ref={redBar} className="site-header sticky top-0 z-[1200] hidden bg-[linear-gradient(90deg,var(--primary-hover),var(--primary)_45%,var(--primary-hover))] text-white shadow-[0_6px_18px_-10px_rgb(18_1_0/.55)] xl:block" data-solid="false">
                 <div className="mx-auto flex h-[52px] w-full max-w-[1520px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+                    <div className="flex min-w-0 items-center">
+                    <Link
+                        href="/"
+                        aria-label="Beranda Pengadilan Negeri Gunung Sugih"
+                        tabIndex={stuck ? undefined : -1}
+                        aria-hidden={!stuck}
+                        className={cn(
+                            'block shrink-0 overflow-hidden transition-[width,margin,opacity] duration-500 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none',
+                            stuck ? 'mr-2 w-9 opacity-100' : 'pointer-events-none mr-0 w-0 opacity-0',
+                        )}
+                    >
+                        <img
+                            src={app.logoSmall}
+                            alt=""
+                            width={129}
+                            height={160}
+                            className={cn(
+                                'h-9 w-auto transition-transform duration-500 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none',
+                                stuck ? 'translate-y-0 scale-100' : 'translate-y-6 scale-75',
+                            )}
+                        />
+                    </Link>
                     <nav
                         aria-label="Navigasi utama"
                         className="min-w-0"
@@ -139,6 +174,7 @@ export function SiteHeader() {
                             ))}
                         </ul>
                     </nav>
+                    </div>
                     <div className="flex shrink-0 items-center gap-2.5">
                         <SearchBox className="hidden w-[15rem] min-[1400px]:flex 2xl:w-[18rem]" compact />
                         <Link
@@ -153,8 +189,9 @@ export function SiteHeader() {
                             href="/jadwal-sidang"
                             className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-gold px-4 text-[12.5px] font-bold text-gold-foreground transition-[background-color,translate] duration-200 hover:bg-gold-strong motion-safe:hover:-translate-y-px"
                         >
+                            <CalendarDays className="size-4" aria-hidden />
                             Jadwal Sidang
-                            <ArrowUpRight className="size-4" aria-hidden />
+                            <ArrowUpRight className="size-3.5" aria-hidden />
                         </Link>
                     </div>
                 </div>
@@ -166,9 +203,9 @@ export function SiteHeader() {
 }
 
 /** Kotak pencarian (GET /pencarian?q=). */
-export function SearchBox({ className, size = 'md', compact = false }: { className?: string; size?: 'md' | 'lg'; compact?: boolean }) {
+export function SearchBox({ className, size = 'md', compact = false, inputId }: { className?: string; size?: 'md' | 'lg'; compact?: boolean; inputId?: string }) {
     const large = size === 'lg';
-    const id = large ? 'cari-hero' : compact ? 'cari-nav' : 'cari-header';
+    const id = inputId ?? large ? 'cari-hero' : compact ? 'cari-nav' : 'cari-header';
     return (
         <form action="/pencarian" method="get" role="search" className={cn('relative items-center', className)}>
             <label htmlFor={id} className="sr-only">
@@ -223,7 +260,7 @@ function Brand({ onNavigate }: { onNavigate?: () => void }) {
                     <span className="sm:hidden">Mahkamah Agung RI</span>
                     <span className="hidden sm:inline">Mahkamah Agung Republik Indonesia</span>
                 </span>
-                <span className="mt-0.5 block font-display text-[13px] leading-tight font-bold sm:mt-1 tracking-tight text-fg sm:text-[17px] xl:text-[19px]">
+                <span className="mt-0.5 block font-display text-[13px] leading-[1.2] font-semibold tracking-tight text-fg uppercase sm:mt-1 sm:text-[16px] xl:text-[18px]">
                     <span className="sm:hidden">PN </span>
                     <span className="hidden sm:inline">Pengadilan Negeri </span>
                     <span className="text-primary">Gunung Sugih</span> Kelas IB
@@ -331,7 +368,7 @@ function MobileDrawer({ open, onClose, isItemActive }: { open: boolean; onClose:
         });
 
     return (
-        <Dialog open={open} onClose={onClose} className="relative z-[1250] xl:hidden">
+        <Dialog open={open} onClose={onClose} className="relative z-[1300] xl:hidden">
             <DialogBackdrop transition className="fixed inset-0 bg-ink/55 transition-opacity duration-300 data-closed:opacity-0 motion-reduce:transition-none" />
             <DialogPanel
                 id="menu-ponsel"
@@ -339,17 +376,34 @@ function MobileDrawer({ open, onClose, isItemActive }: { open: boolean; onClose:
                 aria-label="Menu navigasi"
                 className="fixed inset-y-0 right-0 flex w-full max-w-[min(24rem,calc(100%-2.75rem))] flex-col bg-surface text-fg transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] data-closed:translate-x-full motion-reduce:transition-none"
             >
-                <div className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-line px-4">
-                    <Brand onNavigate={onClose} />
-                    <button type="button" onClick={onClose} aria-label="Tutup menu" className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-surface-muted hover:text-fg">
-                        <X className="size-5" />
+                <div className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-line bg-surface-muted/60 pr-3 pl-4">
+                    <div className="min-w-0 flex-1 overflow-hidden">
+                        <Brand onNavigate={onClose} />
+                    </div>
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        aria-label="Tutup menu"
+                        className="flex size-9 shrink-0 items-center justify-center rounded-full text-fg transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    >
+                        <X className="size-5" strokeWidth={2.25} />
                     </button>
                 </div>
 
-                <nav aria-label="Navigasi utama" className="flex-1 overflow-y-auto overscroll-contain px-3 py-3 [scrollbar-gutter:stable]">
+                <nav aria-label="Navigasi utama" className="flex-1 overflow-y-auto overscroll-contain px-3 py-2 [scrollbar-gutter:stable]">
+                    <SearchBox compact inputId="cari-menu" className="mb-2 flex w-full px-1 pt-1 [&_input]:bg-surface-muted [&_input]:text-[12.5px] [&_input]:ring-1 [&_input]:ring-line [&_input]:ring-inset [&_input]:focus:outline-primary [&_svg]:left-4" />
                     <MobileItems items={site.menu} level={0} expanded={expanded} onToggle={toggle} isItemActive={isItemActive} />
                 </nav>
 
+                <div className="shrink-0 border-t border-line px-3 py-2.5">
+                    <Link
+                        href="/jadwal-sidang"
+                        onClick={onClose}
+                        className="flex h-9 w-full items-center justify-center gap-1.5 rounded-full bg-gold text-[12.5px] font-semibold text-gold-foreground transition-colors hover:bg-gold-strong"
+                    >
+                        <CalendarDays className="size-3.5" aria-hidden /> Jadwal Sidang
+                    </Link>
+                </div>
             </DialogPanel>
         </Dialog>
     );
@@ -372,8 +426,8 @@ function MobileItems({ items, level, expanded, onToggle, isItemActive }: MobileI
                 const active = isItemActive(item);
                 // Aktif tanpa latar: teks merah + bar kiri 2px pada item daun.
                 const labelClass = cn(
-                    'relative flex min-h-12 flex-1 items-center rounded-xl px-3 py-2 text-left leading-snug transition-colors',
-                    level === 0 ? 'text-[15px] font-semibold' : 'text-sm font-medium',
+                    'relative flex min-h-10 flex-1 items-center rounded-xl px-3 py-2 text-left leading-snug transition-colors',
+                    level === 0 ? 'text-[13px] font-semibold' : 'text-[12.5px] font-medium',
                     active && !hasChildren
                         ? 'text-primary before:absolute before:inset-y-3 before:left-0 before:w-0.5 before:rounded-full before:bg-primary'
                         : active
@@ -383,7 +437,7 @@ function MobileItems({ items, level, expanded, onToggle, isItemActive }: MobileI
 
                 return (
                     // Item level 0 muncul bertahap saat laci dibuka (.drawer-item di site.css, --i = urutan).
-                    <li key={item.id} className={cn(level === 0 && 'drawer-item')} style={level === 0 ? ({ '--i': Math.min(index, 7) } as CSSProperties) : undefined}>
+                    <li key={item.id} className={cn(level === 0 && 'drawer-item border-b border-line/70 py-0.5 last:border-b-0')} style={level === 0 ? ({ '--i': Math.min(index, 7) } as CSSProperties) : undefined}>
                         <div className="flex items-stretch gap-1">
                             {hasChildren && item.url === '#' ? (
                                 <button type="button" onClick={() => onToggle(item.id)} aria-expanded={isOpen} className={labelClass}>
@@ -400,13 +454,25 @@ function MobileItems({ items, level, expanded, onToggle, isItemActive }: MobileI
                                     onClick={() => onToggle(item.id)}
                                     aria-expanded={isOpen}
                                     aria-label={`${isOpen ? 'Tutup' : 'Buka'} submenu ${item.label}`}
-                                    className="flex size-12 shrink-0 items-center justify-center rounded-xl text-muted hover:bg-surface-muted hover:text-fg"
+                                    className="flex size-10 shrink-0 items-center justify-center rounded-xl text-muted hover:bg-surface-muted hover:text-fg"
                                 >
-                                    <ChevronDown className={cn('size-4 transition-transform motion-reduce:transition-none', isOpen && 'rotate-180')} aria-hidden />
+                                    <ChevronDown className={cn('size-4 transition-transform duration-300 motion-reduce:transition-none', isOpen && 'rotate-180')} aria-hidden />
                                 </button>
                             )}
                         </div>
-                        {hasChildren && isOpen && <MobileItems items={item.children} level={level + 1} expanded={expanded} onToggle={onToggle} isItemActive={isItemActive} />}
+                        {hasChildren && (
+                            <div
+                                inert={!isOpen}
+                                className={cn(
+                                    'grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none',
+                                    isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
+                                )}
+                            >
+                                <div className="min-h-0 overflow-hidden">
+                                    <MobileItems items={item.children} level={level + 1} expanded={expanded} onToggle={onToggle} isItemActive={isItemActive} />
+                                </div>
+                            </div>
+                        )}
                     </li>
                 );
             })}

@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { ArrowUpRight, CalendarDays, ChevronRight, Clock, Eye, Globe, Landmark, Megaphone, Newspaper, Scale } from 'lucide-react';
+import { ArrowUpRight, CalendarDays, ChevronRight, Clock, Eye, Globe, Landmark, Megaphone, Scale } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/cn';
@@ -116,14 +116,13 @@ export function FeedUnavailable({ feed, className }: { feed: Pick<Feed, 'source'
 /** Kartu RSS: header ikon + judul + badge "5 terbaru", daftar bernomor dengan tanggal, tautan sumber. */
 export function FeedCard({ feed, kind }: { feed: Feed; kind: 'berita' | 'pengumuman' }) {
     const items = feed.items ?? [];
-    const Icon = kind === 'berita' ? Newspaper : Megaphone;
+    // Logo lembaga sumber (Mahkamah Agung untuk MA & Badilum, PT Tanjung Karang untuk PT).
+    const logo = feed.key === 'pengumuman-pt' ? '/assets/images/tautan/logo-pt-tanjung-karang.webp' : '/assets/images/tautan/logo-mahkamah-agung.webp';
 
     return (
         <section className="card flex flex-col overflow-hidden" aria-label={feed.title}>
             <header className="flex items-center gap-3 border-b border-line px-5 py-4">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
-                    <Icon className="size-[18px]" aria-hidden />
-                </span>
+                <img src={logo} alt="" width={40} height={48} loading="lazy" className="h-11 w-auto shrink-0 object-contain" />
                 <div className="min-w-0">
                     <h3 className="font-display text-[15px] leading-tight font-semibold text-fg">{feed.title}</h3>
                     <span className="text-[11px] font-medium text-muted">{feed.items ? `${items.length} ${kind} terbaru` : 'RSS'}</span>

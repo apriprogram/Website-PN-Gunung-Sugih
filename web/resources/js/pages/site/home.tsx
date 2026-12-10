@@ -1,5 +1,5 @@
 import { Deferred, Link, usePage } from '@inertiajs/react';
-import { ArrowRight, ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Clock, ImageIcon, LoaderCircle, Landmark, Lightbulb, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Clock, ImageIcon, LoaderCircle, Lightbulb, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -178,10 +178,10 @@ function MaklumatCard({ title, fallbackUrl, photo, onView }: { title: string; fa
             {/* Gradasi gelap transparan dari atas ke bawah agar judul putih terbaca. */}
             <span aria-hidden className="absolute inset-0 -z-10 bg-linear-to-b from-transparent from-55% to-ink/65" />
             <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 sm:p-6">
-                <span className="text-[14px] leading-snug font-normal text-white [text-shadow:0_1px_3px_rgb(0_0_0/.4)] sm:text-[15px]">{title}</span>
+                <span className="text-[13px] leading-snug font-normal text-white [text-shadow:0_1px_3px_rgb(0_0_0/.4)] sm:text-[15px]">{title}</span>
                 {/* Panah tersembunyi; muncul saat kartu di-hover / difokus keyboard. Perangkat sentuh (tanpa hover) tetap menampilkannya. */}
-                <span className="flex size-9 shrink-0 translate-y-2 items-center justify-center rounded-full bg-white/15 text-white opacity-0 ring-1 ring-white/40 backdrop-blur-sm transition-[opacity,translate,background-color,color] duration-300 ring-inset group-hover:translate-y-0 group-hover:bg-white group-hover:text-primary group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100">
-                    <ArrowRight className="size-4 transition-transform duration-300 group-hover:-rotate-45" aria-hidden />
+                <span className="flex size-7 shrink-0 translate-y-2 items-center justify-center rounded-full bg-white/15 sm:size-9 text-white opacity-0 ring-1 ring-white/40 backdrop-blur-sm transition-[opacity,translate,background-color,color] duration-300 ring-inset group-hover:translate-y-0 group-hover:bg-white group-hover:text-primary group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100">
+                    <ArrowRight className="size-3.5 transition-transform sm:size-4 duration-300 group-hover:-rotate-45" aria-hidden />
                 </span>
             </span>
         </>
@@ -277,7 +277,7 @@ function NewsSection({ news }: { news: PostCard[] }) {
     );
 }
 
-type AnnouncementSource = 'terbaru' | 'ma' | 'badilum';
+type AnnouncementSource = 'terbaru' | 'ma' | 'badilum' | 'pt';
 
 /** Pengumuman bertab seperti website lama: Terbaru (PN Gunung Sugih), Mahkamah Agung, Badan Peradilan Umum. */
 function AnnouncementsSection({ local }: { local: AnnouncementTab | undefined }) {
@@ -296,6 +296,7 @@ function AnnouncementsSection({ local }: { local: AnnouncementTab | undefined })
                     { value: 'terbaru', label: 'Terbaru' },
                     { value: 'ma', label: 'Mahkamah Agung' },
                     { value: 'badilum', label: 'Badan Peradilan Umum' },
+                    { value: 'pt', label: 'PT Tanjung Karang' },
                 ]}
             />
             <div role="tabpanel" aria-label="Daftar pengumuman">
@@ -325,7 +326,7 @@ function AnnouncementsSection({ local }: { local: AnnouncementTab | undefined })
 
 function RemoteAnnouncements({ source }: { source: Exclude<AnnouncementSource, 'terbaru'> }) {
     const { feeds } = usePage<SitePageProps<{ feeds?: Feeds }>>().props;
-    const feed = feeds?.[source === 'ma' ? 'pengumuman-ma' : 'pengumuman-badilum'];
+    const feed = feeds?.[source === 'ma' ? 'pengumuman-ma' : source === 'pt' ? 'pengumuman-pt' : 'pengumuman-badilum'];
     if (!feed) return null;
     if (feed.items === null || feed.items.length === 0) return <FeedUnavailable feed={feed} />;
 
@@ -364,9 +365,7 @@ function FeedsSection() {
                 className="group mt-6 flex flex-col gap-4 rounded-card bg-surface-muted p-5 transition-colors hover:bg-primary-soft sm:flex-row sm:items-center sm:justify-between sm:p-6"
             >
                 <span className="flex items-center gap-4">
-                    <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-surface text-primary">
-                        <Landmark className="size-6" aria-hidden />
-                    </span>
+                    <img src="/assets/images/tautan/logo-pt-tanjung-karang.webp" alt="" width={44} height={52} loading="lazy" className="h-12 w-auto shrink-0 object-contain" />
                     <span>
                         <span className="block font-display text-[15px] font-semibold text-fg group-hover:text-primary">
                             Berita & Pengumuman <NoTranslate>Pengadilan Tinggi Tanjung Karang</NoTranslate>
@@ -551,19 +550,19 @@ function ContactSection() {
               Dua panel: kiri panel gelap brand (sapaan, kontak, tombol WhatsApp & petunjuk arah) dengan cahaya merah/emas;
               kanan peta Google Maps tersemat (lazy, tanpa API key). Di HP bertumpuk: info lalu peta.
             */}
-            <div className="contact-panel relative isolate grid gap-2 overflow-hidden rounded-[32px] p-2 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+            <div className="contact-panel relative isolate grid gap-1.5 overflow-hidden rounded-[18px] p-1.5 sm:gap-2 sm:rounded-[32px] sm:p-2 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
                 <span aria-hidden className="footer-law-dots pointer-events-none absolute inset-0 -z-10" />
-                <div className="relative p-5 text-white sm:p-7 lg:p-9">
+                <div className="relative p-3.5 text-white sm:p-7 lg:p-9">
 
-                    <p className="text-[11px] font-semibold tracking-[0.18em] text-gold uppercase">Layanan PTSP</p>
-                    <p className="mt-2 max-w-md font-display text-2xl leading-snug font-semibold text-balance sm:text-[28px]">
+                    <p className="text-[10px] font-semibold tracking-[0.18em] text-gold uppercase sm:text-[11px]">Layanan PTSP</p>
+                    <p className="mt-1.5 max-w-md font-display text-[15px] leading-snug font-semibold text-balance sm:mt-2 sm:text-[28px]">
                         Kami siap membantu para pencari keadilan.
                     </p>
-                    <p className="mt-2 max-w-md text-sm leading-relaxed text-white/70">
+                    <p className="mt-1.5 max-w-md text-[12px] leading-relaxed text-white/70 sm:mt-2 sm:text-sm">
                         Silakan hubungi <NoTranslate className="font-semibold text-white">{site.name}</NoTranslate> melalui kanal berikut.
                     </p>
 
-                    <dl className="mt-7 grid gap-3 sm:grid-cols-2">
+                    <dl className="mt-4 grid gap-2 sm:mt-7 sm:grid-cols-2 sm:gap-3">
                         <ContactItem icon={<MapPin />} label="Alamat">
                             <a href={site.contact.mapsUrl} target="_blank" rel="noopener noreferrer" className="hover:text-gold">
                                 {site.contact.address}
@@ -601,29 +600,29 @@ function ContactSection() {
                         </ContactItem>
                     </dl>
 
-                    <div className="mt-7 flex flex-wrap gap-2">
+                    <div className="mt-4 flex flex-wrap gap-1.5 sm:mt-7 sm:gap-2">
                         {site.contact.whatsappUrl && (
                             <a
                                 href={site.contact.whatsappUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex h-11 items-center gap-2 rounded-full bg-[#25D366] px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+                                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#25D366] px-4 text-[12px] sm:h-11 sm:gap-2 sm:px-5 sm:text-sm font-semibold text-white transition-opacity hover:opacity-90"
                             >
-                                <MessageCircle className="size-4" aria-hidden /> WhatsApp PTSP
+                                <MessageCircle className="size-3.5 sm:size-4" aria-hidden /> WhatsApp PTSP
                             </a>
                         )}
                         <a
                             href={site.contact.mapsUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold text-white ring-1 ring-white/30 ring-inset transition-colors hover:bg-white hover:text-ink"
+                            className="inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[12px] font-semibold text-white sm:h-11 sm:gap-2 sm:px-5 sm:text-sm ring-1 ring-white/30 ring-inset transition-colors hover:bg-white hover:text-ink"
                         >
-                            <MapPin className="size-4" aria-hidden /> Petunjuk arah
+                            <MapPin className="size-3.5 sm:size-4" aria-hidden /> Petunjuk arah
                         </a>
                     </div>
                 </div>
 
-                <div className="relative min-h-[320px] overflow-hidden rounded-[26px] bg-surface-muted ring-1 ring-white/15 sm:min-h-[380px]">
+                <div className="relative min-h-[240px] overflow-hidden rounded-[14px] sm:rounded-[26px] bg-surface-muted ring-1 ring-white/15 sm:min-h-[380px]">
                     {site.contact.mapsEmbedUrl ? (
                         <iframe
                             src={site.contact.mapsEmbedUrl}
@@ -646,13 +645,13 @@ function ContactSection() {
 
 function ContactItem({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
     return (
-        <div className="flex gap-3 rounded-2xl p-4 ring-1 ring-white/20 transition-colors ring-inset hover:ring-white/40">
-            <dt className="flex shrink-0 pt-0.5 text-gold [&_svg]:size-5">
+        <div className="flex gap-2.5 rounded-xl p-3 ring-1 ring-white/20 sm:gap-3 sm:rounded-2xl sm:p-4 transition-colors ring-inset hover:ring-white/40">
+            <dt className="flex shrink-0 pt-0.5 text-gold [&_svg]:size-4 sm:[&_svg]:size-5">
                 {icon}
                 <span className="sr-only">{label}</span>
             </dt>
-            <dd className="min-w-0 text-[13px] leading-relaxed text-white/80">
-                <span className="mb-0.5 block text-[11px] font-semibold tracking-[0.12em] text-white/45 uppercase" aria-hidden>
+            <dd className="min-w-0 text-[12px] leading-relaxed text-white/80 sm:text-[13px]">
+                <span className="mb-0.5 block text-[10px] font-semibold tracking-[0.12em] text-white/45 sm:text-[11px] uppercase" aria-hidden>
                     {label}
                 </span>
                 {children}

@@ -33,7 +33,7 @@ class HomeTest extends TestCase
                 ->has('slides', 1)
                 ->where('slides.0.title', 'Slide Uji')
                 ->where('slides.0.description', 'Deskripsi slide')
-                ->where('slides.0.image', '/assets/images/gedung-pn-gunung-sugih.jpg')
+                ->where('slides.0.image', '/assets/images/gedung-pn-gunung-sugih.webp')
                 ->where('heroBackground', null)
                 ->where('site.menu.0.label', 'Beranda')
                 ->where('site.menu.0.url', '/')
@@ -51,8 +51,8 @@ class HomeTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->has('slides', 2)
-                ->where('slides.0.image', '/assets/images/gedung-pn-gunung-sugih.jpg')
-                ->where('slides.1.image', '/assets/images/gedung-pn-gunung-sugih.jpg'));
+                ->where('slides.0.image', '/assets/images/gedung-pn-gunung-sugih.webp')
+                ->where('slides.1.image', '/assets/images/gedung-pn-gunung-sugih.webp'));
     }
 
     public function test_all_admin_slides_are_shown_in_order(): void

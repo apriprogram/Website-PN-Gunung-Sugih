@@ -23,10 +23,10 @@ export function PageHero({ title, description, breadcrumbs = [], children, class
         <section className={cn('border-b border-line bg-surface-muted text-fg', className)}>
             <div className="container-page pt-12 pb-12 sm:pt-16 sm:pb-16">
                 <Breadcrumbs items={breadcrumbs} />
-                <h1 className="mt-6 max-w-4xl font-display text-[26px] leading-tight font-semibold tracking-tight text-balance sm:text-4xl">
+                <h1 className="mt-6 max-w-4xl font-display text-[19px] leading-tight font-semibold tracking-tight text-balance sm:text-4xl">
                     {title}
                 </h1>
-                {description && <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">{description}</p>}
+                {description && <p className="mt-2.5 max-w-2xl text-[12.5px] leading-relaxed text-muted sm:text-base">{description}</p>}
                 {children}
             </div>
         </section>

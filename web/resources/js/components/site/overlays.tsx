@@ -16,7 +16,7 @@ function Overlay({
     label,
     children,
     className,
-    backdropClassName = 'bg-ink/85 backdrop-blur-sm',
+    backdropClassName = 'bg-ink/85',
 }: {
     open: boolean;
     onClose: () => void;

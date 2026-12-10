@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { ArrowRight, BarChart3, ChevronLeft, ChevronRight, Clock, ExternalLink, Globe, Images, Search } from 'lucide-react';
+import { ArrowRight, BarChart3, ChevronLeft, ChevronRight, Clock, ExternalLink, Globe, Search } from 'lucide-react';
 import type { FormEvent, ReactNode } from 'react';
 import { useEffect, useId, useState } from 'react';
 
@@ -19,13 +19,13 @@ import type { AlbumWithPhotos, SiteShared, VisitorStats } from './types';
 export function Widget({ title, caption, icon, children, className }: { title: string; caption?: string; icon?: ReactNode; children: ReactNode; className?: string }) {
     const id = useId();
     return (
-        <section aria-labelledby={id} className={cn('card relative p-5 sm:p-6', className)}>
-            <div className="mb-5 flex items-center justify-between gap-3">
-                <h2 id={id} className="flex items-center gap-2 font-display text-[13.5px] font-semibold tracking-tight text-fg">
+        <section aria-labelledby={id} className={cn('card relative p-4 sm:p-6', className)}>
+            <div className="mb-3.5 flex items-center justify-between gap-3 sm:mb-5">
+                <h2 id={id} className="flex items-center gap-2 font-display text-[13px] font-semibold sm:text-[13.5px] tracking-tight text-fg">
                     {icon && <span className="text-primary [&_svg]:size-3.5">{icon}</span>}
                     {title}
                 </h2>
-                {caption && <span className="rounded-full bg-surface-muted px-2.5 py-0.5 text-[11px] font-medium text-muted">{caption}</span>}
+                {caption && <span className="rounded-full bg-surface-muted px-2 py-0.5 text-[10px] font-medium text-muted sm:px-2.5 sm:text-[11px]">{caption}</span>}
             </div>
             {children}
         </section>
@@ -64,7 +64,7 @@ export function TranslateWidget() {
                         disabled={loading}
                         onClick={() => choose(value)}
                         className={cn(
-                            'h-10 rounded-full text-[13px] font-semibold transition-colors disabled:opacity-70',
+                            'h-8 rounded-full text-[12px] font-semibold sm:h-10 sm:text-[13px] transition-colors disabled:opacity-70',
                             language === value ? 'bg-primary text-white' : 'text-muted hover:text-fg',
                         )}
                     >
@@ -72,7 +72,7 @@ export function TranslateWidget() {
                     </button>
                 ))}
             </div>
-            <p className="mt-2 text-[11px] text-subtle">Terjemahan otomatis oleh Google Translate.</p>
+            <p className="mt-2 text-[11px] text-subtle sm:text-[12px]">Terjemahan otomatis oleh Google Translate.</p>
         </Widget>
     );
 }
@@ -95,10 +95,10 @@ export function SearchWidget({ initial = '' }: { initial?: string }) {
                     onChange={(event) => setTerm(event.target.value)}
                     placeholder="Cari berita, pengumuman…"
                     aria-label="Kata kunci pencarian"
-                    className="min-w-0 flex-1 rounded-full px-4"
+                    className="h-9 min-w-0 flex-1 rounded-full px-3.5 !text-[12px] sm:h-11 sm:px-4 sm:!text-[13px]"
                 />
-                <button type="submit" aria-label="Cari" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-white transition-colors hover:bg-primary-hover">
-                    <Search className="size-[18px]" aria-hidden />
+                <button type="submit" aria-label="Cari" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-white sm:size-11 transition-colors hover:bg-primary-hover">
+                    <Search className="size-4 sm:size-[18px]" aria-hidden />
                 </button>
             </form>
         </Widget>
@@ -110,9 +110,9 @@ export function WorkHoursWidget({ hours }: { hours: SiteShared['workHours'] }) {
         <Widget title="Jam Kerja Pengadilan & PTSP" caption="WIB" icon={<Clock />}>
             <dl className="divide-y divide-line">
                 {hours.map((row) => (
-                    <div key={row.day} className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
-                        <dt className="text-[13px] text-muted">{row.day}</dt>
-                        <dd className="text-sm font-semibold text-fg tabular-nums">{row.time}</dd>
+                    <div key={row.day} className="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0 sm:py-2.5">
+                        <dt className="text-[12px] text-muted sm:text-[13px]">{row.day}</dt>
+                        <dd className="text-[12px] font-semibold text-fg tabular-nums sm:text-sm">{row.time}</dd>
                     </div>
                 ))}
             </dl>
@@ -237,6 +237,7 @@ export function VisitorStatsWidget({ stats }: { stats: VisitorStats }) {
  * judul = nama album, geser foto dengan panah, klik untuk memperbesar.
  */
 export function AlbumWidget({ album }: { album: AlbumWithPhotos }) {
+    const id = useId();
     const [photoIndex, setPhotoIndex] = useState(0);
     const [viewer, setViewer] = useState<number | null>(null);
 
@@ -245,38 +246,42 @@ export function AlbumWidget({ album }: { album: AlbumWithPhotos }) {
     const photo = album.items[Math.min(photoIndex, total - 1)];
     if (!photo) return null;
 
+    const navClass =
+        'flex size-10 items-center justify-center rounded-full text-white ring-1 ring-white/80 ring-inset backdrop-blur-[2px] transition-colors hover:bg-white hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
+
     return (
-        <Widget title={album.name} caption={total > 1 ? `${photoIndex + 1}/${total}` : 'Info Grafis'} icon={<Images />}>
-            <button type="button" onClick={() => setViewer(photoIndex)} className="block w-full overflow-hidden rounded-2xl bg-surface-muted" aria-label={`Perbesar foto ${photo.title ?? album.name}`}>
-                <CoverImage key={photo.id} src={photo.image} alt={photo.title ?? album.name} className="widget-photo-in aspect-[4/5] w-full" />
-            </button>
-            <div className="mt-3 flex items-center justify-between gap-2">
-                <SmartLink href={album.url} className="group inline-flex items-center gap-1.5 truncate text-[13px] font-semibold text-primary hover:underline">
-                    Lihat semua <ArrowRight className="size-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden />
-                </SmartLink>
-                {total > 1 && (
-                    <div className="flex shrink-0 gap-1">
-                        <button
-                            type="button"
-                            aria-label={`Foto sebelumnya di ${album.name}`}
-                            onClick={() => setPhotoIndex((photoIndex - 1 + total) % total)}
-                            className="flex size-9 items-center justify-center rounded-full text-muted ring-1 ring-line ring-inset hover:bg-surface-muted hover:text-fg"
-                        >
-                            <ChevronLeft className="size-4" />
-                        </button>
-                        <button
-                            type="button"
-                            aria-label={`Foto berikutnya di ${album.name}`}
-                            onClick={() => setPhotoIndex((photoIndex + 1) % total)}
-                            className="flex size-9 items-center justify-center rounded-full text-muted ring-1 ring-line ring-inset hover:bg-surface-muted hover:text-fg"
-                        >
-                            <ChevronRight className="size-4" />
-                        </button>
-                    </div>
-                )}
+        <section aria-labelledby={id} className="card relative overflow-hidden p-0">
+            <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-4">
+                <h2 id={id} className="font-display text-[13px] font-semibold tracking-tight text-fg sm:text-[15px]">
+                    {album.name}
+                </h2>
+                <span className="shrink-0 rounded-full bg-surface-muted px-2 py-0.5 text-[10px] font-medium text-muted tabular-nums sm:px-3 sm:text-[12px]">
+                    {total > 1 ? `${photoIndex + 1}/${total}` : 'Info Grafis'}
+                </span>
+            </div>
+            <div className="relative">
+                <button type="button" onClick={() => setViewer(photoIndex)} className="block w-full bg-surface-muted" aria-label={`Perbesar foto ${photo.title ?? album.name}`}>
+                    <CoverImage key={photo.id} src={photo.image} alt={photo.title ?? album.name} className="widget-photo-in aspect-[4/5] w-full" />
+                </button>
+                <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-linear-to-t from-ink/60 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 px-5 pb-4 sm:px-6">
+                    <SmartLink href={album.url} className="group inline-flex items-center gap-2 truncate text-[14px] font-medium text-white drop-shadow hover:underline">
+                        Lihat semua <ArrowRight className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                    </SmartLink>
+                    {total > 1 && (
+                        <div className="flex shrink-0 gap-1.5">
+                            <button type="button" aria-label={`Foto sebelumnya di ${album.name}`} onClick={() => setPhotoIndex((photoIndex - 1 + total) % total)} className={navClass}>
+                                <ChevronLeft className="size-4" />
+                            </button>
+                            <button type="button" aria-label={`Foto berikutnya di ${album.name}`} onClick={() => setPhotoIndex((photoIndex + 1) % total)} className={navClass}>
+                                <ChevronRight className="size-4" />
+                            </button>
+                        </div>
+                    )}
+                </div>
             </div>
             <Lightbox photos={album.items} index={viewer} onIndexChange={setViewer} title={album.name} />
-        </Widget>
+        </section>
     );
 }
 

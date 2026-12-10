@@ -155,7 +155,7 @@ function speak(text: string) {
 }
 
 const fabClass =
-    'fixed bottom-4 z-[1260] grid size-12 place-items-center rounded-full shadow-float transition focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-gold [&_svg]:size-6';
+    'fixed bottom-3 z-[1260] grid size-10 place-items-center rounded-full shadow-float transition focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-gold sm:bottom-4 sm:size-12 [&_svg]:size-5 sm:[&_svg]:size-6';
 
 /**
  * Widget aksesibilitas (tampilan, teks & bacaan, navigasi, narator) + tombol kembali ke atas.
@@ -163,6 +163,7 @@ const fabClass =
  */
 export function AccessibilityWidget() {
     const [open, setOpen] = useState(false);
+    const [touched, setTouched] = useState(false);
     const [settings, setSettings] = useState<Settings>({});
     const [showTop, setShowTop] = useState(false);
     const [pointerY, setPointerY] = useState<number | null>(null);
@@ -228,7 +229,7 @@ export function AccessibilityWidget() {
         };
         document.addEventListener('keydown', onKey);
         document.addEventListener('mousedown', onClick);
-        panelRef.current?.querySelector<HTMLElement>('button')?.focus();
+        panelRef.current?.focus({ preventScroll: true });
         return () => {
             document.removeEventListener('keydown', onKey);
             document.removeEventListener('mousedown', onClick);
@@ -294,7 +295,7 @@ export function AccessibilityWidget() {
                 aria-hidden={!showTop}
                 className={cn(
                     fabClass,
-                    'right-4 bg-ink text-white hover:bg-primary',
+                    'right-3 bg-ink text-white hover:bg-primary sm:right-4',
                     showTop ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0',
                 )}
             >
@@ -304,12 +305,15 @@ export function AccessibilityWidget() {
             <button
                 ref={buttonRef}
                 type="button"
-                onClick={() => setOpen((o) => !o)}
+                onClick={() => {
+                    setTouched(true);
+                    setOpen((o) => !o);
+                }}
                 aria-label="Menu aksesibilitas"
                 title="Menu aksesibilitas"
                 aria-expanded={open}
                 aria-controls="a11y-panel"
-                className={cn(fabClass, 'left-4 bg-gold text-gold-foreground hover:bg-gold-strong')}
+                className={cn(fabClass, 'left-3 bg-gold text-gold-foreground hover:bg-gold-strong sm:left-4')}
             >
                 <Accessibility />
                 {activeCount > 0 && (
@@ -319,16 +323,22 @@ export function AccessibilityWidget() {
                 )}
             </button>
 
-            {open && (
-                <div
+            {/* panel selalu dirender agar animasi buka-tutup berjalan */}
+            <div
                     ref={panelRef}
                     id="a11y-panel"
                     role="dialog"
                     aria-label="Pengaturan aksesibilitas"
-                    className="a11y-panel fixed bottom-20 left-4 z-[1270] flex max-h-[calc(100svh-6.5rem)] w-[min(26rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-line bg-surface text-fg shadow-float"
+                    tabIndex={-1}
+                    aria-hidden={!open}
+                    inert={!open}
+                    className={cn(
+                        "a11y-panel fixed bottom-16 left-2 z-[1270] flex max-h-[calc(100svh-5rem)] w-[calc(100vw-1rem)] origin-bottom-left flex-col overflow-hidden rounded-2xl bg-surface text-fg shadow-float outline-none sm:bottom-20 sm:left-4 sm:max-h-[calc(100svh-6.5rem)] sm:w-[26rem] sm:rounded-3xl ",
+                        open ? "a11y-genie-open visible" : cn("invisible", touched && "a11y-genie-close"),
+                    )}
                 >
-                    <div className="flex items-center gap-3 bg-primary px-4 py-3.5 text-white">
-                        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/15 [&_svg]:size-5">
+                    <div className="flex items-center gap-3 bg-primary px-3.5 py-2.5 text-white sm:px-4 sm:py-3.5">
+                        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-white/15 sm:size-10 [&_svg]:size-5">
                             <Accessibility aria-hidden />
                         </span>
                         <div className="min-w-0 flex-1">
@@ -350,7 +360,7 @@ export function AccessibilityWidget() {
                         </button>
                     </div>
 
-                    <div className="flex-1 space-y-5 overflow-y-auto bg-surface-muted/60 p-4">
+                    <div className="flex-1 space-y-4 overflow-y-auto bg-surface-muted/60 p-3 sm:space-y-5 sm:p-4">
                         {GROUPS.map((group) => (
                             <section key={group.title}>
                                 <h3 className="mb-2 text-[11px] font-bold tracking-[0.12em] text-muted uppercase">{group.title}</h3>
@@ -369,7 +379,7 @@ export function AccessibilityWidget() {
                                                 className="a11y-card"
                                             >
                                                 <span className="a11y-card-icon">{f.icon}</span>
-                                                <span className="text-[12.5px] leading-snug font-semibold">{f.label}</span>
+                                                <span className="text-[11.5px] leading-tight font-semibold sm:text-[12.5px] sm:leading-snug">{f.label}</span>
                                                 {on && multi && <span className="text-[10.5px] font-medium opacity-80">{f.levels[level - 1]}</span>}
                                                 {multi && (
                                                     <span className="mt-auto flex gap-1" aria-hidden>
@@ -391,13 +401,12 @@ export function AccessibilityWidget() {
                         )}
                     </div>
 
-                    <div className="border-t border-line bg-surface p-3">
+                    <div className="border-t border-line bg-surface p-2.5 sm:p-3">
                         <button type="button" onClick={reset} className="a11y-reset">
                             <RotateCcw className="size-4" aria-hidden /> Atur ulang semua
                         </button>
                     </div>
                 </div>
-            )}
         </div>
     );
 }

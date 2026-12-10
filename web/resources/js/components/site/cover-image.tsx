@@ -10,7 +10,7 @@ interface Props {
 }
 
 /** Logo garis PN Gunung Sugih, dipakai saat gambar/data belum ada. */
-const PLACEHOLDER_LOGO = '/assets/images/logo-placeholder.webp';
+const PLACEHOLDER_LOGO = '/assets/images/logo-placeholder-800.webp';
 
 /** Gambar sampul dengan pengganti bertanda logo bila file kosong atau gagal dimuat. */
 export function CoverImage({ src, alt, className, loading = 'lazy' }: Props) {
