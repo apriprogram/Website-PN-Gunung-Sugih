@@ -61,7 +61,7 @@ export default function ContactServiceForm({ service }: PageProps<Props>) {
                         <Field label="Deskripsi" error={form.errors.desc} hint="Opsional, maksimal 255 karakter.">
                             {(field) => <Textarea {...field} rows={3} maxLength={255} value={form.data.desc} onChange={(e) => form.setData('desc', e.target.value)} />}
                         </Field>
-                        <Field label="Nomor telepon" error={form.errors.phone} hint="Hanya angka, boleh diawali +. Contoh: 082181361433" required>
+                        <Field label="Nomor telepon" error={form.errors.phone} hint="Hanya angka, boleh diawali +. Contoh: 085800000000" required>
                             {(field) => (
                                 <Input
                                     {...field}

@@ -26,6 +26,8 @@ class SocialMediaRequest extends FormRequest
             $values[$network] = $url === '' || $url === '#' ? null : $url;
         }
 
+        $values['address'] = trim((string) preg_replace('/s+/u', ' ', (string) $this->input('address', ''))) ?: null;
+        $values['email'] = trim((string) $this->input('email', '')) ?: null;
         $this->merge($values);
     }
 
@@ -33,7 +35,8 @@ class SocialMediaRequest extends FormRequest
     public function rules(): array
     {
         // Tabel sosial_media ber-charset utf8mb3.
-        return array_fill_keys(self::NETWORKS, ['bail', 'nullable', 'string', 'max:255', new LegacyCharset(LegacyText::UTF8MB3), 'url:http,https']);
+        return array_fill_keys(self::NETWORKS, ['bail', 'nullable', 'string', 'max:255', new LegacyCharset(LegacyText::UTF8MB3), 'url:http,https'])
+            + ['email' => ['bail', 'nullable', 'string', 'max:100', 'email'], 'address' => ['bail', 'nullable', 'string', 'max:255']];
     }
 
     /** @return array<string, string> */
@@ -44,6 +47,8 @@ class SocialMediaRequest extends FormRequest
             'instagram' => 'tautan Instagram',
             'youtube' => 'tautan YouTube',
             'twitter' => 'tautan X (Twitter)',
+            'email' => 'email',
+            'address' => 'alamat',
         ];
     }
 }

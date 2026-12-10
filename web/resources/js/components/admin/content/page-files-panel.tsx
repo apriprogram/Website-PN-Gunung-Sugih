@@ -31,6 +31,7 @@ interface Props {
  * Kunjungan memakai `preserveState` agar perubahan form halaman yang belum disimpan tidak hilang.
  */
 export function PageFilesPanel({ pageId, files, maxFiles }: Props) {
+    const [dragActive, setDragActive] = useState(false);
     const inputId = useId();
     const form = useForm<{ files: File[] }>({ files: [] });
     const [localError, setLocalError] = useState<string | null>(null);
@@ -107,15 +108,28 @@ export function PageFilesPanel({ pageId, files, maxFiles }: Props) {
                 <form onSubmit={upload} className="flex flex-col gap-3" noValidate>
                     <label
                         htmlFor={inputId}
+                        onDragOver={(event) => {
+                            event.preventDefault();
+                            setDragActive(true);
+                        }}
+                        onDragLeave={(event) => {
+                            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragActive(false);
+                        }}
+                        onDrop={(event) => {
+                            event.preventDefault();
+                            setDragActive(false);
+                            addFiles(event.dataTransfer.files);
+                        }}
                         className={cn(
-                            'flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl px-4 py-6 text-center ring-1 ring-line-strong ring-dashed ring-inset transition-colors hover:bg-surface-muted',
-                            (localError || serverErrors.length > 0) && 'ring-2 ring-danger',
+                            'flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-4 py-7 text-center transition-colors',
+                            dragActive ? 'border-primary bg-primary-soft' : 'border-line-strong bg-surface-muted/40 hover:border-primary/50 hover:bg-primary-soft/40',
+                            (localError || serverErrors.length > 0) && !dragActive && 'border-danger',
                         )}
                     >
-                        <span className="flex size-10 items-center justify-center rounded-full bg-surface-muted text-muted">
+                        <span className={cn('flex size-12 items-center justify-center rounded-full bg-surface text-primary ring-1 ring-line transition-transform', dragActive && 'scale-110')}>
                             <Upload className="size-5" aria-hidden />
                         </span>
-                        <span className="text-[13px] font-semibold text-fg">Pilih berkas</span>
+                        <span className="text-[13px] font-semibold text-fg">{dragActive ? 'Lepaskan berkas di sini' : 'Seret & lepas berkas, atau klik untuk memilih'}</span>
                         <span className="text-xs text-muted">Bisa memilih beberapa sekaligus (maks. {maxFiles}).</span>
                     </label>
                     <input

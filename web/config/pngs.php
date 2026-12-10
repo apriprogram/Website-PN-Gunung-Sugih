@@ -16,6 +16,13 @@ return [
 
     'media_url' => rtrim((string) env('MEDIA_URL', 'http://localhost:8082/uploads'), '/'),
 
+    // Media manager (media.pn-gunungsugih.go.id), dibuka dari tombol "Media Drive" di sidebar admin.
+    // Secret yang sama harus ada di file media-drive.config.php di luar folder media.
+    'media_drive' => [
+        'url' => env('MEDIA_DRIVE_URL', 'http://localhost:8082'),
+        'secret' => env('MEDIA_DRIVE_SECRET', ''),
+    ],
+
     // Domain lama yang tautannya di konten/menu diubah menjadi tautan internal.
     'site_hosts' => ['pn-gunungsugih.go.id', 'www.pn-gunungsugih.go.id'],
     'media_hosts' => ['media.pn-gunungsugih.go.id'],

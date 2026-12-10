@@ -1,4 +1,5 @@
-import { CalendarDays, CalendarX2, ChevronLeft, ChevronRight, Clock, DoorOpen, ExternalLink, LoaderCircle, MapPinned, Users } from 'lucide-react';
+import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react';
+import { CalendarDays, CalendarX2, ChevronLeft, ChevronRight, Clock, DoorOpen, ExternalLink, LoaderCircle, MapPinned, Scale, Users, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 
@@ -11,7 +12,21 @@ import { formatLongDate } from '@/lib/format';
 import { NoTranslate } from './no-translate';
 import type { Schedule, ScheduleItem } from './types';
 
+const DAYS = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+/** Warna klasifikasi: pidana merah, perdata hijau, lainnya netral. */
+function classificationTone(value: string | null): string {
+    const text = (value ?? '').toLowerCase();
+    if (text.includes('pidana')) return 'bg-red-50 text-red-700 ring-red-200';
+    if (text.includes('perdata')) return 'bg-emerald-50 text-emerald-800 ring-emerald-200';
+    return 'bg-surface-muted text-muted ring-line';
+}
+
+function ClassificationBadge({ value }: { value: string | null }) {
+    if (!value) return <span className="text-subtle">-</span>;
+    return <span className={cn('inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap ring-1 ring-inset', classificationTone(value))}>{value}</span>;
+}
 
 function toIso(date: Date): string {
     const pad = (value: number) => String(value).padStart(2, '0');
@@ -46,6 +61,10 @@ export function CourtSchedule({ initial, syncUrl = false, scrollable = true }: P
     const [loading, setLoading] = useState(false);
     const [failed, setFailed] = useState(false);
     const request = useRef<AbortController | null>(null);
+    const scroller = useRef<HTMLDivElement>(null);
+    const firstCopy = useRef<HTMLTableSectionElement>(null);
+    const [selected, setSelected] = useState<ScheduleItem | null>(null);
+    const [hold, setHold] = useState(false);
     const today = toIso(new Date());
     const tomorrow = shiftDays(today, 1);
 
@@ -76,6 +95,30 @@ export function CourtSchedule({ initial, syncUrl = false, scrollable = true }: P
         [syncUrl, today],
     );
 
+    // Gulir otomatis ke bawah dan berulang terus (daftar digandakan agar sambungannya mulus). Berhenti saat
+    // kursor/fokus/sentuh di dalam daftar, saat memuat, atau bila pengguna memilih "kurangi gerakan".
+    const autoScroll = scrollable && !loading && !failed && schedule.available && schedule.items.length > 2;
+    useEffect(() => {
+        const el = scroller.current;
+        if (!autoScroll || hold || !el) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        let frame = 0;
+        let last = performance.now();
+        let offset = el.scrollTop;
+        const step = (now: number) => {
+            const loopHeight = firstCopy.current?.offsetHeight ?? 0;
+            if (loopHeight > el.clientHeight * 0.5) {
+                offset += ((now - last) / 1000) * 28;
+                if (offset >= loopHeight) offset -= loopHeight;
+                el.scrollTop = offset;
+            }
+            last = now;
+            frame = requestAnimationFrame(step);
+        };
+        frame = requestAnimationFrame(step);
+        return () => cancelAnimationFrame(frame);
+    }, [autoScroll, hold, schedule]);
+
     const quick = [
         { label: 'Hari ini', value: today },
         { label: 'Besok', value: tomorrow },
@@ -83,19 +126,20 @@ export function CourtSchedule({ initial, syncUrl = false, scrollable = true }: P
 
     return (
         <div className="card overflow-hidden">
-            <div className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+            {/* Header hijau pengadilan (#003A1E): navigasi tanggal & pilihan cepat. */}
+            <div className="flex flex-col gap-3 bg-[#003A1E] p-4 text-white sm:flex-row sm:items-center sm:justify-between sm:px-5">
                 <div className="flex items-center gap-1.5">
                     <button
                         type="button"
                         onClick={() => load(shiftDays(schedule.date, -1))}
                         aria-label="Hari sebelumnya"
-                        className="flex size-10 items-center justify-center rounded-full text-muted ring-1 ring-line ring-inset hover:bg-surface-muted hover:text-fg"
+                        className="flex size-10 items-center justify-center rounded-full text-white/85 ring-1 ring-white/30 ring-inset transition-colors hover:bg-white hover:text-[#003A1E]"
                     >
                         <ChevronLeft className="size-4" />
                     </button>
                     <div className="min-w-0 px-1.5">
-                        <p className="text-[11px] font-semibold tracking-[0.14em] text-subtle uppercase">Tanggal sidang</p>
-                        <p className="truncate text-sm font-semibold text-fg" aria-live="polite">
+                        <p className="text-[11px] font-semibold tracking-[0.14em] text-[#9fd8b6] uppercase">Tanggal sidang</p>
+                        <p className="truncate text-sm font-semibold text-white" aria-live="polite">
                             {formatLongDate(parseIso(schedule.date))}
                         </p>
                     </div>
@@ -103,7 +147,7 @@ export function CourtSchedule({ initial, syncUrl = false, scrollable = true }: P
                         type="button"
                         onClick={() => load(shiftDays(schedule.date, 1))}
                         aria-label="Hari berikutnya"
-                        className="flex size-10 items-center justify-center rounded-full text-muted ring-1 ring-line ring-inset hover:bg-surface-muted hover:text-fg"
+                        className="flex size-10 items-center justify-center rounded-full text-white/85 ring-1 ring-white/30 ring-inset transition-colors hover:bg-white hover:text-[#003A1E]"
                     >
                         <ChevronRight className="size-4" />
                     </button>
@@ -117,7 +161,7 @@ export function CourtSchedule({ initial, syncUrl = false, scrollable = true }: P
                             aria-pressed={schedule.date === item.value}
                             className={cn(
                                 'h-9 rounded-full px-3.5 text-[13px] font-medium transition-colors',
-                                schedule.date === item.value ? 'bg-primary text-white' : 'bg-surface-muted text-muted hover:text-fg',
+                                schedule.date === item.value ? 'bg-gold text-gold-foreground' : 'bg-white/10 text-white/85 ring-1 ring-white/20 ring-inset hover:bg-white/20 hover:text-white',
                             )}
                         >
                             {item.label}
@@ -127,7 +171,15 @@ export function CourtSchedule({ initial, syncUrl = false, scrollable = true }: P
                 </div>
             </div>
 
-            <div className={cn('relative p-4 sm:p-5', scrollable && 'max-h-[560px] overflow-y-auto overscroll-contain')}>
+            <div
+                ref={scroller}
+                onMouseEnter={() => setHold(true)}
+                onMouseLeave={() => setHold(false)}
+                onFocus={() => setHold(true)}
+                onBlur={() => setHold(false)}
+                onTouchStart={() => setHold(true)}
+                className={cn('relative bg-surface', scrollable && 'no-scrollbar max-h-[720px] overflow-y-auto overscroll-contain')}
+            >
                 {loading && (
                     <div className="absolute inset-0 z-10 flex items-start justify-center bg-surface/70 pt-10" aria-live="polite">
                         <span className="inline-flex items-center gap-2 rounded-full bg-fg px-4 py-2 text-[13px] text-white">
@@ -180,23 +232,43 @@ export function CourtSchedule({ initial, syncUrl = false, scrollable = true }: P
                         )}
                     </ScheduleMessage>
                 ) : (
-                    <>
-                        <p className="mb-3 text-[13px] text-muted">
-                            <span className="font-semibold text-fg">{schedule.items.length}</span> agenda persidangan
-                        </p>
-                        <ul className="grid gap-4 md:grid-cols-2">
+                    <table className="w-full border-separate border-spacing-0 text-left text-[13px]">
+                        <caption className="sr-only">Jadwal sidang {formatLongDate(parseIso(schedule.date))}, {schedule.items.length} agenda. Pilih baris untuk melihat detail.</caption>
+                        <thead className="sticky top-0 z-[1] bg-[#eef6f1] text-[11px] font-semibold tracking-wide text-[#003A1E] uppercase">
+                            <tr>
+                                <th scope="col" className="w-20 border-b border-[#003A1E]/15 px-4 py-3">Jam</th>
+                                <th scope="col" className="border-b border-[#003A1E]/15 px-3 py-3">Nomor Perkara</th>
+                                <th scope="col" className="hidden border-b border-[#003A1E]/15 px-3 py-3 sm:table-cell">Klasifikasi</th>
+                                <th scope="col" className="hidden border-b border-[#003A1E]/15 px-3 py-3 md:table-cell">Agenda</th>
+                                <th scope="col" className="hidden border-b border-[#003A1E]/15 px-3 py-3 lg:table-cell">Ruangan</th>
+                            </tr>
+                        </thead>
+                        <tbody ref={firstCopy}>
                             {schedule.items.map((item) => (
-                                <li key={item.id}>
-                                    <ScheduleCard item={item} />
-                                </li>
+                                <ScheduleRow key={item.id} item={item} onOpen={setSelected} />
                             ))}
-                        </ul>
-                    </>
+                        </tbody>
+                        {autoScroll && (
+                            <tbody aria-hidden inert>
+                                {schedule.items.map((item) => (
+                                    <ScheduleRow key={item.id} item={item} onOpen={setSelected} />
+                                ))}
+                            </tbody>
+                        )}
+                    </table>
                 )}
             </div>
 
+            <ScheduleDialog item={selected} onClose={() => setSelected(null)} />
+
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-3 text-xs text-muted">
                 <span>
+                    {schedule.available && schedule.items.length > 0 && (
+                        <span className="mr-2 inline-flex items-center gap-1.5">
+                            <span className="size-2 rounded-full bg-[#0f8a4b] motion-safe:animate-pulse" aria-hidden />
+                            <span className="font-semibold text-fg">{schedule.items.length}</span> agenda ·
+                        </span>
+                    )}
                     Sumber: <NoTranslate>SIPP Pengadilan Negeri Gunung Sugih</NoTranslate>
                 </span>
                 <a href={schedule.sippUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">
@@ -207,66 +279,117 @@ export function CourtSchedule({ initial, syncUrl = false, scrollable = true }: P
     );
 }
 
-function ScheduleCard({ item }: { item: ScheduleItem }) {
-    const date = parseIso(item.date);
+function ScheduleRow({ item, onOpen }: { item: ScheduleItem; onOpen: (item: ScheduleItem) => void }) {
+    return (
+        <tr
+            tabIndex={0}
+            onClick={() => onOpen(item)}
+            onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    onOpen(item);
+                }
+            }}
+            aria-label={`Detail sidang ${item.caseNumber}`}
+            className="group cursor-pointer align-top outline-none even:bg-surface-muted/40 hover:bg-[#eef6f1] focus-visible:bg-[#eef6f1]"
+        >
+            <td className="border-b border-line px-4 py-3.5 font-semibold whitespace-nowrap text-fg tabular-nums">{item.time ?? '-'}</td>
+            <td className="border-b border-line px-3 py-3.5">
+                <span className="block font-semibold break-words text-fg group-hover:text-[#003A1E]">{item.caseNumber}</span>
+                {item.caseType && <span className="block text-xs text-muted">{item.caseType}</span>}
+                <span className="mt-1.5 flex flex-wrap gap-1 sm:hidden">
+                    <ClassificationBadge value={item.classification} />
+                </span>
+                {item.agenda && <span className="mt-1 block text-xs text-fg md:hidden">{item.agenda}</span>}
+                {(item.postponed || item.mobile) && (
+                    <span className="mt-1.5 flex flex-wrap gap-1">
+                        {item.postponed && <Badge tone="warning">Ditunda</Badge>}
+                        {item.mobile && <Badge tone="neutral">Sidang keliling</Badge>}
+                    </span>
+                )}
+            </td>
+            <td className="hidden border-b border-line px-3 py-3.5 sm:table-cell">
+                <ClassificationBadge value={item.classification} />
+            </td>
+            <td className="hidden border-b border-line px-3 py-3.5 text-fg md:table-cell">{item.agenda ?? '-'}</td>
+            <td className="hidden border-b border-line px-3 py-3.5 text-muted lg:table-cell">{item.room ?? '-'}</td>
+        </tr>
+    );
+}
+
+function ScheduleDialog({ item, onClose }: { item: ScheduleItem | null; onClose: () => void }) {
+    const [shown, setShown] = useState<ScheduleItem | null>(item);
+    useEffect(() => {
+        if (item) setShown(item);
+    }, [item]);
+    const date = shown ? parseIso(shown.date) : null;
 
     return (
-        <article className="flex h-full gap-4 rounded-2xl bg-surface p-4 ring-1 ring-line ring-inset">
-            <div className="flex w-16 shrink-0 flex-col items-center justify-center rounded-xl bg-primary-soft py-2 text-primary">
-                <span className="font-display text-2xl leading-none font-semibold text-primary tabular-nums">{date.getDate()}</span>
-                <span className="mt-1 text-[11px] text-primary/75">
-                    {MONTHS[date.getMonth()]} {date.getFullYear()}
-                </span>
+        <Dialog open={item !== null} onClose={onClose} className="relative z-[60]">
+            <DialogBackdrop transition className="fixed inset-0 bg-ink/60 backdrop-blur-sm transition-opacity duration-200 data-closed:opacity-0" />
+            <div className="fixed inset-0 flex items-end justify-center p-0 sm:items-center sm:p-4">
+                <DialogPanel
+                    transition
+                    className="max-h-[90svh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-surface shadow-2xl transition duration-200 data-closed:translate-y-6 data-closed:opacity-0 sm:rounded-3xl"
+                >
+                    {shown && date && (
+                        <>
+                            <div className="flex items-start gap-4 bg-[#003A1E] p-5 text-white">
+                                <div className="flex w-16 shrink-0 flex-col overflow-hidden rounded-xl bg-white text-center">
+                                    <span className="bg-gold py-0.5 text-[10px] font-semibold text-gold-foreground">{DAYS[date.getDay()]}</span>
+                                    <span className="font-display py-1 text-2xl leading-none font-semibold text-[#003A1E] tabular-nums">{date.getDate()}</span>
+                                    <span className="pb-1 text-[10px] text-[#003A1E]/70">
+                                        {MONTHS[date.getMonth()]} {date.getFullYear()}
+                                    </span>
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                    <p className="text-[11px] font-semibold tracking-[0.14em] text-[#9fd8b6] uppercase">Detail sidang</p>
+                                    <DialogTitle className="mt-1 font-display text-lg leading-snug font-semibold break-words">{shown.caseNumber}</DialogTitle>
+                                    {shown.caseType && <p className="text-[13px] text-white/75">{shown.caseType}</p>}
+                                </div>
+                                <button type="button" onClick={onClose} aria-label="Tutup" className="flex size-9 shrink-0 items-center justify-center rounded-full text-white/80 ring-1 ring-white/30 ring-inset hover:bg-white hover:text-[#003A1E]">
+                                    <X className="size-4" />
+                                </button>
+                            </div>
+                            <dl className="divide-y divide-line px-5 text-sm">
+                                <DetailRow icon={<Clock />} label="Waktu">
+                                    {formatLongDate(date)}
+                                    {shown.time && `, pukul ${shown.time} WIB`}
+                                </DetailRow>
+                                <DetailRow icon={<Scale />} label="Klasifikasi">
+                                    <span className="flex flex-wrap gap-1.5">
+                                        <ClassificationBadge value={shown.classification} />
+                                        {shown.postponed && <Badge tone="warning">Ditunda</Badge>}
+                                        {shown.mobile && <Badge tone="neutral">Sidang keliling</Badge>}
+                                    </span>
+                                </DetailRow>
+                                <DetailRow icon={<CalendarDays />} label="Agenda">{shown.agenda ?? '-'}</DetailRow>
+                                <DetailRow icon={<DoorOpen />} label="Ruangan">{shown.room ?? '-'}</DetailRow>
+                                <DetailRow icon={<Users />} label="Para pihak">{shown.parties ?? '-'}</DetailRow>
+                                {shown.mobile && <DetailRow icon={<MapPinned />} label="Lokasi">Persidangan di luar gedung pengadilan (sidang keliling)</DetailRow>}
+                            </dl>
+                            <div className="flex justify-end gap-2 border-t border-line p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+                                <button type="button" onClick={onClose} className={buttonClasses({ variant: 'secondary', size: 'sm' })}>
+                                    Tutup
+                                </button>
+                            </div>
+                        </>
+                    )}
+                </DialogPanel>
             </div>
-            <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-1.5">
-                    {item.time && (
-                        <Badge tone="neutral">
-                            <Clock className="size-3" aria-hidden /> {item.time} WIB
-                        </Badge>
-                    )}
-                    {item.classification && <Badge tone="primary">{item.classification}</Badge>}
-                    {item.mobile && <Badge tone="neutral">Sidang keliling</Badge>}
-                    {item.postponed && <Badge tone="warning">Ditunda</Badge>}
-                </div>
-                <h3 className="mt-1.5 text-sm font-semibold break-words text-fg">{item.caseNumber}</h3>
-                {item.caseType && <p className="text-xs text-muted">{item.caseType}</p>}
-                <dl className="mt-2 flex flex-col gap-1 text-xs text-muted">
-                    {item.agenda && (
-                        <div className="flex gap-1.5">
-                            <dt className="shrink-0">
-                                <CalendarDays className="mt-px size-3.5 text-subtle" aria-label="Agenda" />
-                            </dt>
-                            <dd className="text-fg">{item.agenda}</dd>
-                        </div>
-                    )}
-                    {item.room && (
-                        <div className="flex gap-1.5">
-                            <dt className="shrink-0">
-                                <DoorOpen className="mt-px size-3.5 text-subtle" aria-label="Ruangan" />
-                            </dt>
-                            <dd>{item.room}</dd>
-                        </div>
-                    )}
-                    {item.parties && (
-                        <div className="flex gap-1.5">
-                            <dt className="shrink-0">
-                                <Users className="mt-px size-3.5 text-subtle" aria-label="Para pihak" />
-                            </dt>
-                            <dd className="line-clamp-2">{item.parties}</dd>
-                        </div>
-                    )}
-                    {item.mobile && (
-                        <div className="flex gap-1.5">
-                            <dt className="shrink-0">
-                                <MapPinned className="mt-px size-3.5 text-subtle" aria-label="Lokasi" />
-                            </dt>
-                            <dd>Persidangan di luar gedung pengadilan (sidang keliling)</dd>
-                        </div>
-                    )}
-                </dl>
-            </div>
-        </article>
+        </Dialog>
+    );
+}
+
+function DetailRow({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
+    return (
+        <div className="flex gap-3 py-3.5">
+            <dt className="flex w-28 shrink-0 items-start gap-2 text-[13px] text-muted [&_svg]:mt-0.5 [&_svg]:size-4 [&_svg]:text-subtle">
+                {icon}
+                {label}
+            </dt>
+            <dd className="min-w-0 flex-1 break-words text-fg">{children}</dd>
+        </div>
     );
 }
 
@@ -292,9 +415,9 @@ export function ScheduleSkeleton() {
     return (
         <div className="card p-4" aria-busy="true" aria-label="Memuat jadwal sidang">
             <div className="mb-4 h-10 w-64 max-w-full animate-pulse rounded-full bg-surface-muted" />
-            <div className="grid gap-4 md:grid-cols-2">
-                {Array.from({ length: 4 }, (_, index) => (
-                    <div key={index} className="h-28 animate-pulse rounded-2xl bg-surface-muted" />
+            <div className="flex flex-col gap-2">
+                {Array.from({ length: 6 }, (_, index) => (
+                    <div key={index} className="h-12 animate-pulse rounded-xl bg-surface-muted" />
                 ))}
             </div>
         </div>

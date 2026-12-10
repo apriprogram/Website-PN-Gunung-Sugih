@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Enums\PublishStatus;
+use App\Support\ContentHtml;
+use App\Support\LegacyText;
 use App\Models\NavigationMenu;
 use App\Models\Page;
 use App\Models\PageFile;
@@ -138,14 +140,13 @@ final class PageService
      */
     private function attributes(array $data): array
     {
-        $seo = trim((string) ($data['deskripsi_seo'] ?? ''));
-
         return [
             'judul' => trim((string) $data['judul']),
             'status' => filter_var($data['status'], FILTER_VALIDATE_BOOLEAN)
                 ? PublishStatus::Publish->value
                 : PublishStatus::Draft->value,
-            'deskripsi_seo' => $seo !== '' ? $seo : null,
+            // Ringkasan SEO selalu dibuat otomatis dari judul + isi (tidak diisi manual di form).
+            'deskripsi_seo' => LegacyText::transliterate(ContentHtml::seoSummary((string) $data['judul'], (string) $data['deskripsi'], 255), LegacyText::LATIN1) ?: null,
             'deskripsi' => (string) $data['deskripsi'],
         ];
     }

@@ -1,6 +1,6 @@
 import { Dialog, DialogBackdrop, DialogPanel } from '@headlessui/react';
 import { Link, router, usePage } from '@inertiajs/react';
-import { ChevronDown, ChevronRight, LogIn, Menu, X } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, ChevronRight, Clock, Mail, Menu, Phone, Search, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import type { CSSProperties } from 'react';
 
@@ -51,142 +51,208 @@ const LEVEL_SHOW = [
 ];
 
 /**
- * Navbar website: transparan di atas hero beranda, solid putih setelah digulir (halaman tanpa hero: selalu solid).
- * ≥ 1280px menu horizontal dengan dropdown; di bawahnya tombol "Menu" membuka laci akordeon.
+ * Navbar tiga lapis: strip info (jam layanan, WhatsApp, email) · baris identitas (logo, nama, pencarian, login)
+ * · bar menu merah (sticky) dengan pill putih untuk menu aktif dan tombol emas Jadwal Sidang.
+ * Di bawah 1280px: baris identitas sticky + tombol "Menu" membuka laci akordeon.
  */
-export function SiteHeader({ overHero = false }: { overHero?: boolean }) {
+export function SiteHeader() {
     const { site } = usePage<SitePageProps>().props;
     const isItemActive = useActiveMatcher();
-    const [scrolled, setScrolled] = useState(false);
     const [drawerOpen, setDrawerOpen] = useState(false);
-
-    useEffect(() => {
-        const handleScroll = () => setScrolled(window.scrollY > 32);
-        handleScroll();
-        window.addEventListener('scroll', handleScroll, { passive: true });
-        return () => window.removeEventListener('scroll', handleScroll);
-    }, []);
 
     useEffect(() => router.on('navigate', () => setDrawerOpen(false)), []);
 
-    const solid = scrolled || !overHero;
     const total = site.menu.length;
+    const hours = site.workHours[0];
 
     return (
-        <header
-            data-solid={solid ? 'true' : 'false'}
-            className={cn(
-                'site-header fixed inset-x-0 top-0 z-[1200] border-b transition-[background-color,border-color,color] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none',
-                // Transparan: hanya garis tipis putih (masthead). Solid: kaca beku tipis tanpa bayangan.
-                solid ? 'border-line bg-white/88 text-fg backdrop-blur-md backdrop-saturate-150' : 'border-white/12 bg-transparent text-white',
-            )}
-        >
-            {/* Tiga zona: brand | menu (terpusat di kolom tengah ≥ 90rem, tepat di tengah layar ≥ 2xl) | aksi. Tinggi menyusut 76 → 64px saat digulir. */}
-            <div
-                className={cn(
-                    'grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 transition-[height] duration-300 motion-reduce:transition-none sm:px-6 lg:px-10 xl:grid-cols-[auto_minmax(0,1fr)_auto] 2xl:grid-cols-[1fr_auto_1fr] 2xl:px-14',
-                    solid ? 'h-16' : 'h-16 xl:h-[76px]',
-                )}
-            >
-                <Brand solid={solid} />
-
-                <nav
-                    aria-label="Navigasi utama"
-                    className="hidden min-w-0 xl:block xl:justify-self-end min-[90rem]:justify-self-center"
-                    onKeyDown={(event) => {
-                        // Esc menutup dropdown yang terbuka lewat fokus keyboard.
-                        if (event.key === 'Escape') (document.activeElement as HTMLElement | null)?.blur();
-                    }}
-                >
-                    <ul className="flex items-center gap-0.5">
-                        {site.menu.map((item, index) => (
-                            <DesktopItem key={item.id} item={item} level={0} solid={solid} alignRight={index >= total - 3} isItemActive={isItemActive} />
-                        ))}
+        <>
+            {/* Strip info atas. */}
+            <div className="hidden border-b border-line bg-surface-muted text-[12px] text-muted md:block">
+                <div className="mx-auto flex h-9 w-full max-w-[1520px] items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
+                    <p className="truncate" translate="no">
+                        {site.contact.address}
+                    </p>
+                    <ul className="flex shrink-0 items-center gap-5">
+                        {hours && (
+                            <li className="hidden items-center gap-1.5 lg:flex">
+                                <Clock className="size-3.5" aria-hidden />
+                                {hours.day}: {hours.time} WIB
+                            </li>
+                        )}
+                        {site.contact.whatsappUrl && (
+                            <li>
+                                <a href={site.contact.whatsappUrl} target="_blank" rel="noopener" className="flex items-center gap-1.5 hover:text-primary">
+                                    <Phone className="size-3.5" aria-hidden />
+                                    WhatsApp PTSP
+                                </a>
+                            </li>
+                        )}
+                        {site.contact.email && (
+                            <li>
+                                <a href={`mailto:${site.contact.email}`} className="flex items-center gap-1.5 hover:text-primary">
+                                    <Mail className="size-3.5" aria-hidden />
+                                    {site.contact.email}
+                                </a>
+                            </li>
+                        )}
                     </ul>
-                </nav>
+                </div>
+            </div>
 
-                <div className="flex shrink-0 items-center gap-2 justify-self-end">
-                    <a
-                        href={site.loginUrl}
-                        className={cn(
-                            'hidden h-10 items-center gap-2 rounded-full px-4 text-[13px] font-semibold transition-[background-color,color,translate] duration-200 motion-safe:hover:-translate-y-px active:translate-y-0 motion-reduce:transition-none xl:inline-flex',
-                            solid ? 'bg-primary text-white hover:bg-primary-hover' : 'bg-white text-primary hover:bg-gold hover:text-gold-foreground',
-                        )}
+            {/* Baris identitas (sticky di HP/tablet). */}
+            <div className="site-header sticky top-0 z-[1200] border-b border-line bg-white/95 backdrop-blur-md xl:static xl:z-auto xl:border-b-0 xl:bg-white xl:backdrop-blur-none">
+                <div className="mx-auto flex h-14 sm:h-16 w-full max-w-[1520px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 xl:h-[84px]">
+                    <Brand />
+
+                    <div className="flex shrink-0 items-center gap-2.5">
+                        <SearchBox className="hidden w-[22rem] lg:flex xl:hidden" />
+                        <CultureBanner />
+                        <button
+                            type="button"
+                            onClick={() => setDrawerOpen(true)}
+                            aria-expanded={drawerOpen}
+                            aria-controls="menu-ponsel"
+                            aria-label="Buka menu"
+                            className="inline-flex size-10 items-center justify-center text-fg transition-colors hover:text-primary xl:hidden"
+                        >
+                            <Menu className="size-5" aria-hidden />
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            {/* Bar menu merah (desktop), menempel di atas saat digulir. */}
+            <div className="site-header sticky top-0 z-[1200] hidden bg-[linear-gradient(90deg,var(--primary-hover),var(--primary)_45%,var(--primary-hover))] text-white shadow-[0_6px_18px_-10px_rgb(18_1_0/.55)] xl:block" data-solid="false">
+                <div className="mx-auto flex h-[52px] w-full max-w-[1520px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+                    <nav
+                        aria-label="Navigasi utama"
+                        className="min-w-0"
+                        onKeyDown={(event) => {
+                            // Esc menutup dropdown yang terbuka lewat fokus keyboard.
+                            if (event.key === 'Escape') (document.activeElement as HTMLElement | null)?.blur();
+                        }}
                     >
-                        <LogIn className="hidden size-4 min-[90rem]:block" aria-hidden />
-                        Login
-                    </a>
-                    <button
-                        type="button"
-                        onClick={() => setDrawerOpen(true)}
-                        aria-expanded={drawerOpen}
-                        aria-controls="menu-ponsel"
-                        className={cn(
-                            'inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold ring-1 transition-colors ring-inset xl:hidden',
-                            solid ? 'text-fg ring-line-strong hover:bg-surface-muted' : 'text-white ring-white/60 hover:bg-white/10',
-                        )}
-                    >
-                        <Menu className="size-5" aria-hidden />
-                        Menu
-                    </button>
+                        <ul className="flex items-center gap-0.5">
+                            {site.menu.map((item, index) => (
+                                <DesktopItem key={item.id} item={item} level={0} alignRight={index >= total - 2} isItemActive={isItemActive} />
+                            ))}
+                        </ul>
+                    </nav>
+                    <div className="flex shrink-0 items-center gap-2.5">
+                        <SearchBox className="hidden w-[15rem] min-[1400px]:flex 2xl:w-[18rem]" compact />
+                        <Link
+                            href="/pencarian"
+                            aria-label="Cari di website"
+                            title="Cari di website"
+                            className="grid size-9 place-items-center rounded-full bg-white/12 text-white transition-colors hover:bg-white/20 min-[1400px]:hidden"
+                        >
+                            <Search className="size-4" aria-hidden />
+                        </Link>
+                        <Link
+                            href="/jadwal-sidang"
+                            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-gold px-4 text-[12.5px] font-bold text-gold-foreground transition-[background-color,translate] duration-200 hover:bg-gold-strong motion-safe:hover:-translate-y-px"
+                        >
+                            Jadwal Sidang
+                            <ArrowUpRight className="size-4" aria-hidden />
+                        </Link>
+                    </div>
                 </div>
             </div>
 
             <MobileDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} isItemActive={isItemActive} />
-        </header>
+        </>
     );
 }
 
-function Brand({ solid, onNavigate }: { solid: boolean; onNavigate?: () => void }) {
+/** Kotak pencarian (GET /pencarian?q=). */
+export function SearchBox({ className, size = 'md', compact = false }: { className?: string; size?: 'md' | 'lg'; compact?: boolean }) {
+    const large = size === 'lg';
+    const id = large ? 'cari-hero' : compact ? 'cari-nav' : 'cari-header';
+    return (
+        <form action="/pencarian" method="get" role="search" className={cn('relative items-center', className)}>
+            <label htmlFor={id} className="sr-only">
+                Cari di website
+            </label>
+            {!large && <Search className={cn('pointer-events-none absolute text-muted', compact ? 'left-3.5 size-4' : 'left-4 size-[18px]')} aria-hidden />}
+            <input
+                id={id}
+                type="search"
+                name="q"
+                placeholder="Cari berita, pengumuman, layanan..."
+                className={cn(
+                    'w-full rounded-full bg-white text-fg placeholder:text-muted focus:outline-2 focus:outline-offset-2',
+                    large
+                        ? 'h-14 pr-16 pl-6 text-[15px] shadow-[0_10px_30px_rgb(20_0_0/.25)] focus:outline-gold'
+                        : compact
+                          ? 'h-9 pr-3 pl-10 text-[13px] focus:outline-gold'
+                          : 'h-11 pr-4 pl-11 text-[14px] ring-1 ring-line-strong ring-inset focus:outline-primary',
+                )}
+            />
+            {large && (
+                <button type="submit" aria-label="Cari" className="absolute right-1.5 flex size-11 items-center justify-center rounded-full bg-primary text-white transition-colors hover:bg-primary-hover">
+                    <Search className="size-[18px]" aria-hidden />
+                </button>
+            )}
+        </form>
+    );
+}
+
+/** Logo nilai budaya kerja (BerAKHLAK · #banggamelayanibangsa · SATRIA); disembunyikan bila file belum ada. */
+function CultureBanner() {
+    const [failed, setFailed] = useState(false);
+    if (failed) return null;
+    return (
+        <img
+            src="/images/berakhlak-satria.svg"
+            alt="BerAKHLAK, #banggamelayanibangsa, SATRIA"
+            onError={() => setFailed(true)}
+            className="hidden h-[52px] w-auto xl:block 2xl:h-[58px]"
+        />
+    );
+}
+
+function Brand({ onNavigate }: { onNavigate?: () => void }) {
     const { app } = usePage<SitePageProps>().props;
 
     return (
-        <Link href="/" onClick={onNavigate} className="flex min-h-11 min-w-0 shrink-0 items-center gap-2.5" aria-label="Beranda Pengadilan Negeri Gunung Sugih">
-            <img src={app.logoSmall} alt="" width={129} height={160} className={cn('h-10 w-auto shrink-0 transition-[height] duration-300 motion-reduce:transition-none', solid ? 'xl:h-10' : 'xl:h-12')} />
-            {/* Lockup editorial: garis pemisah tipis di kiri teks, eyebrow kecil, nama dua baris di layar sempit. */}
-            <span className={cn('notranslate min-w-0 border-l pl-2.5 leading-none', solid ? 'border-line' : 'border-white/25')} translate="no">
-                <span className={cn('block text-[10px] font-medium tracking-[0.14em] uppercase sm:text-[10.5px]', solid ? 'text-muted' : 'text-white/75')}>
-                    <span className="min-[105rem]:hidden">Mahkamah Agung RI</span>
-                    <span className="hidden min-[105rem]:inline">Mahkamah Agung Republik Indonesia</span>
+        <Link href="/" onClick={onNavigate} className="flex min-h-11 min-w-0 shrink-0 items-center gap-2.5 sm:gap-3 xl:gap-4" aria-label="Beranda Pengadilan Negeri Gunung Sugih">
+            <img src={app.logoSmall} alt="" width={129} height={160} className="h-8 w-auto shrink-0 sm:h-10 xl:h-[52px]" />
+            <span className="notranslate min-w-0 leading-none" translate="no">
+                <span className="block text-[9px] font-semibold tracking-[0.08em] text-muted uppercase sm:text-[11px] xl:text-[12px]">
+                    <span className="sm:hidden">Mahkamah Agung RI</span>
+                    <span className="hidden sm:inline">Mahkamah Agung Republik Indonesia</span>
                 </span>
-                <span className="mt-0.5 block font-display text-[14px] leading-[1.12] font-semibold tracking-tight sm:text-[15px]">
-                    <span className="sm:hidden">
-                        PN Gunung Sugih
-                        <br />
-                        Kelas IB
-                    </span>
-                    <span className="hidden sm:inline xl:hidden min-[105rem]:inline">Pengadilan Negeri Gunung Sugih Kelas IB</span>
-                    {/* 1280–1679px (sampai 105rem): dua baris agar menu muat tanpa memotong nama. */}
-                    <span className="hidden xl:block min-[105rem]:hidden">
-                        Pengadilan Negeri
-                        <br />
-                        Gunung Sugih Kelas IB
-                    </span>
+                <span className="mt-0.5 block font-display text-[13px] leading-tight font-bold sm:mt-1 tracking-tight text-fg sm:text-[17px] xl:text-[19px]">
+                    <span className="sm:hidden">PN </span>
+                    <span className="hidden sm:inline">Pengadilan Negeri </span>
+                    <span className="text-primary">Gunung Sugih</span> Kelas IB
                 </span>
             </span>
         </Link>
     );
 }
 
+
 interface DesktopItemProps {
     item: SiteMenuItem;
     level: number;
-    solid: boolean;
     alignRight: boolean;
     isItemActive: (item: SiteMenuItem) => boolean;
 }
 
-function DesktopItem({ item, level, solid, alignRight, isItemActive }: DesktopItemProps) {
+function DesktopItem({ item, level, alignRight, isItemActive }: DesktopItemProps) {
     const hasChildren = item.children.length > 0;
     const active = isItemActive(item);
     const topLevel = level === 0;
     const childLevel = Math.min(level, LEVEL_SHOW.length - 1);
 
-    // Menu aktif tanpa latar & tanpa perubahan bobot (lebar label tidak bergeser): warna + garis 2px di bawah label.
+    // Bar merah: menu aktif = pill putih bertulisan merah; lainnya putih dengan latar tipis saat hover.
     const linkClass = topLevel
         ? cn(
-              'relative inline-flex h-10 items-center gap-1 px-2 text-[13px] font-medium whitespace-nowrap transition-colors min-[90rem]:px-2.5 min-[90rem]:text-[14px]',
-              active ? (solid ? 'text-primary' : 'text-gold') : solid ? 'text-fg/80 hover:text-fg' : 'text-white/90 hover:text-white',
+              'relative inline-flex h-9 items-center gap-1 rounded-full px-3.5 text-[13px] font-semibold tracking-[0.01em] whitespace-nowrap transition-[background-color,color,box-shadow] duration-200',
+              // Menu aktif tidak diberi gaya khusus (sama dengan menu lain).
+              'text-white/90 hover:bg-white/12 hover:text-white group-focus-within/l0:bg-white/12',
           )
         : cn(
               'relative flex min-h-10 w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-[13px] leading-snug transition-colors',
@@ -205,21 +271,9 @@ function DesktopItem({ item, level, solid, alignRight, isItemActive }: DesktopIt
                 aria-current={active && !hasChildren ? 'page' : undefined}
                 aria-haspopup={hasChildren || undefined}
             >
-                {topLevel ? (
-                    <span
-                        className={cn(
-                            'relative after:absolute after:inset-x-0 after:-bottom-1.5 after:h-0.5 after:origin-left after:rounded-full after:bg-current after:transition-transform after:duration-200 after:ease-out motion-reduce:after:transition-none',
-                            // Hover/fokus: garis setengah tumbuh dari kiri; aktif: garis penuh.
-                            active ? 'after:scale-x-100' : 'after:scale-x-0 group-hover/l0:after:scale-x-50 group-focus-within/l0:after:scale-x-50',
-                        )}
-                    >
-                        <MaybeNoTranslate label={item.label} />
-                    </span>
-                ) : (
-                    <span>
-                        <MaybeNoTranslate label={item.label} />
-                    </span>
-                )}
+                <span>
+                    <MaybeNoTranslate label={item.label} />
+                </span>
                 {hasChildren &&
                     (topLevel ? (
                         <ChevronDown className="size-3.5 shrink-0 opacity-70 transition-transform duration-200 group-hover/l0:rotate-180 group-focus-within/l0:rotate-180 motion-reduce:transition-none" aria-hidden />
@@ -240,7 +294,7 @@ function DesktopItem({ item, level, solid, alignRight, isItemActive }: DesktopIt
                 >
                     <ul className="nav-panel w-64 rounded-2xl bg-surface p-1.5 text-fg shadow-float ring-1 ring-line min-[90rem]:w-72">
                         {item.children.map((child) => (
-                            <DesktopItem key={child.id} item={child} level={level + 1} solid={solid} alignRight={alignRight} isItemActive={isItemActive} />
+                            <DesktopItem key={child.id} item={child} level={level + 1} alignRight={alignRight} isItemActive={isItemActive} />
                         ))}
                     </ul>
                 </div>
@@ -286,7 +340,7 @@ function MobileDrawer({ open, onClose, isItemActive }: { open: boolean; onClose:
                 className="fixed inset-y-0 right-0 flex w-full max-w-[min(24rem,calc(100%-2.75rem))] flex-col bg-surface text-fg transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] data-closed:translate-x-full motion-reduce:transition-none"
             >
                 <div className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-line px-4">
-                    <Brand solid onNavigate={onClose} />
+                    <Brand onNavigate={onClose} />
                     <button type="button" onClick={onClose} aria-label="Tutup menu" className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-surface-muted hover:text-fg">
                         <X className="size-5" />
                     </button>
@@ -296,12 +350,6 @@ function MobileDrawer({ open, onClose, isItemActive }: { open: boolean; onClose:
                     <MobileItems items={site.menu} level={0} expanded={expanded} onToggle={toggle} isItemActive={isItemActive} />
                 </nav>
 
-                <div className="shrink-0 border-t border-line p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-                    <a href={site.loginUrl} className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary text-sm font-semibold text-white hover:bg-primary-hover">
-                        <LogIn className="size-4" aria-hidden />
-                        Login
-                    </a>
-                </div>
             </DialogPanel>
         </Dialog>
     );

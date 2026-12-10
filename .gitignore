@@ -43,3 +43,6 @@ auth.json
 .DS_Store
 Thumbs.db
 .phpunit.result.cache
+
+# Secret Media Drive (SSO CMS -> media manager)
+/media-drive.config.php

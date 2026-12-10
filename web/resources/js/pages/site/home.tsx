@@ -1,5 +1,5 @@
 import { Deferred, Link, usePage } from '@inertiajs/react';
-import { ArrowRight, ArrowUpRight, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Clock, ImageIcon, LoaderCircle, Landmark, Lightbulb, Mail, MapPin, MessageCircle, Phone, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Clock, ImageIcon, LoaderCircle, Landmark, Lightbulb, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -28,6 +28,7 @@ import { buttonClasses } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Segmented } from '@/components/ui/segmented';
 import SiteLayout from '@/layouts/site-layout';
+import { cn } from '@/lib/cn';
 
 interface AnnouncementTab {
     key: string;
@@ -78,6 +79,7 @@ export default function Home(props: SitePageProps<Props>) {
 
     return (
         <SiteLayout hero={<HeroSlider slides={props.slides} quickLinks={site.quickLinks} background={props.heroBackground} />}>
+            <div className="bg-[#ebe8e6]">
             <div id="layanan" className="container-page grid gap-14 py-14 sm:py-20 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-12 xl:grid-cols-[minmax(0,1fr)_340px] xl:gap-16 2xl:grid-cols-[minmax(0,1fr)_380px] 2xl:gap-20">
                 <div className="flex min-w-0 flex-col gap-16 sm:gap-20">
                     <MaklumatSection items={props.maklumat} album={maklumatAlbum} dedicated={props.maklumatAlbums} />
@@ -101,9 +103,10 @@ export default function Home(props: SitePageProps<Props>) {
                     ))}
                 </aside>
             </div>
+            </div>
 
             {/* Inovasi Satker & Hubungi Kami selebar container halaman (tanpa sidebar). */}
-            <div className="container-page flex flex-col gap-16 pb-16 sm:gap-20 sm:pb-20">
+            <div className="container-page flex flex-col gap-16 py-16 sm:gap-20 sm:py-20">
                 <InnovationSection />
                 <ContactSection />
             </div>
@@ -153,23 +156,33 @@ function MaklumatSection({ items, album, dedicated }: { items: Props['maklumat']
 function MaklumatCard({ title, fallbackUrl, photo, onView }: { title: string; fallbackUrl: string; photo: GalleryPhoto | null; onView: (photo: GalleryPhoto) => void }) {
     const [failed, setFailed] = useState(false);
     const hasImage = Boolean(photo?.image) && !failed;
-    const className = 'group card block w-full overflow-hidden text-left transition-colors hover:ring-primary/30';
+    const className = 'group relative isolate block aspect-[4/3] w-full overflow-hidden rounded-[22px] bg-ink-soft text-left sm:aspect-[16/10]';
 
     const body = (
         <>
-            <span className="flex aspect-video items-center justify-center overflow-hidden bg-surface-muted sm:aspect-[2/1]">
-                {hasImage ? (
-                    <img src={photo?.image ?? ''} alt={title} loading="lazy" decoding="async" onError={() => setFailed(true)} className="size-full object-contain transition-transform duration-500 group-hover:scale-[1.02]" />
-                ) : (
-                    <span className="flex flex-col items-center gap-2 text-subtle">
-                        <ImageIcon className="size-12" strokeWidth={1.5} aria-hidden />
-                        <span className="text-xs">Gambar belum tersedia</span>
-                    </span>
-                )}
-            </span>
-            <span className="flex items-center justify-between gap-3 border-t border-line px-5 py-4">
-                <span className="font-display text-[15px] leading-snug font-semibold text-fg group-hover:text-primary">{title}</span>
-                <ArrowRight className="size-4 shrink-0 text-primary transition-transform group-hover:translate-x-0.5" aria-hidden />
+            {hasImage ? (
+                <img
+                    src={photo?.image ?? ''}
+                    alt={title}
+                    loading="lazy"
+                    decoding="async"
+                    onError={() => setFailed(true)}
+                    className="absolute inset-0 -z-10 size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05] motion-reduce:transition-none"
+                />
+            ) : (
+                <span className="absolute inset-0 -z-10 flex flex-col items-center justify-center gap-2 text-white/50">
+                    <ImageIcon className="size-12" strokeWidth={1.5} aria-hidden />
+                    <span className="text-xs">Gambar belum tersedia</span>
+                </span>
+            )}
+            {/* Gradasi gelap transparan dari atas ke bawah agar judul putih terbaca. */}
+            <span aria-hidden className="absolute inset-0 -z-10 bg-linear-to-b from-transparent from-55% to-ink/65" />
+            <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 sm:p-6">
+                <span className="text-[14px] leading-snug font-normal text-white [text-shadow:0_1px_3px_rgb(0_0_0/.4)] sm:text-[15px]">{title}</span>
+                {/* Panah tersembunyi; muncul saat kartu di-hover / difokus keyboard. Perangkat sentuh (tanpa hover) tetap menampilkannya. */}
+                <span className="flex size-9 shrink-0 translate-y-2 items-center justify-center rounded-full bg-white/15 text-white opacity-0 ring-1 ring-white/40 backdrop-blur-sm transition-[opacity,translate,background-color,color] duration-300 ring-inset group-hover:translate-y-0 group-hover:bg-white group-hover:text-primary group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100">
+                    <ArrowRight className="size-4 transition-transform duration-300 group-hover:-rotate-45" aria-hidden />
+                </span>
             </span>
         </>
     );
@@ -429,6 +442,8 @@ function InnovationSection() {
     const { site } = usePage<SitePageProps>().props;
     const track = useRef<HTMLDivElement>(null);
     const [edges, setEdges] = useState({ start: true, end: true });
+    // Gambar inovasi yang gagal dimuat diganti lencana ikon.
+    const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
 
     // Tombol geser hanya aktif bila masih ada kartu di kiri/kanan.
     const updateEdges = useCallback(() => {
@@ -477,44 +492,48 @@ function InnovationSection() {
             <div
                 ref={track}
                 onScroll={updateEdges}
-                className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pt-1 pb-3 sm:-mx-6 sm:scroll-px-6 sm:gap-5 sm:px-6 lg:mx-0 lg:scroll-px-0 lg:px-0"
+                className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pt-2 pb-4 sm:-mx-6 sm:scroll-px-6 sm:gap-5 sm:px-6 lg:-mx-1 lg:scroll-px-1 lg:px-1"
             >
-                {site.innovations.map((item) => (
+                {site.innovations.map((item) => {
+                    const hasImage = Boolean(item.image) && !brokenImages[item.image as string];
+                    return (
                     <a
                         key={item.label + item.url}
                         href={item.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="group relative isolate flex aspect-[4/5] w-[68%] shrink-0 snap-start flex-col sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-3.75rem)/4)] xl:w-[calc((100%-5rem)/5)] items-center justify-end overflow-hidden rounded-[28px] bg-linear-to-b from-primary-soft via-surface to-surface px-4 pb-5 text-center ring-1 ring-line transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_-24px_rgb(154_33_9/0.45)] motion-reduce:hover:translate-y-0 sm:px-5 sm:pb-6"
+                        className="group relative isolate flex aspect-[4/5] w-[68%] shrink-0 snap-start flex-col sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-3.75rem)/4)] xl:w-[calc((100%-5rem)/5)] items-center justify-end overflow-hidden rounded-[28px] bg-surface text-center ring-1 ring-line transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_-24px_rgb(154_33_9/0.45)] motion-reduce:hover:translate-y-0"
                     >
-                        {item.image ? (
+                        {hasImage ? (
                             <>
                                 {/* Gambar inovasi mengisi bagian atas kartu, memudar halus ke latar di bawah (seperti referensi). */}
-                                <img src={item.image} alt="" loading="lazy" className="absolute inset-x-0 top-0 -z-20 h-[68%] w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
-                                <span aria-hidden className="absolute inset-x-0 top-[28%] -z-10 h-[42%] bg-linear-to-b from-transparent via-surface/80 to-surface" />
+                                <img
+                                    src={item.image ?? undefined}
+                                    alt=""
+                                    loading="lazy"
+                                    onError={() => setBrokenImages((prev) => ({ ...prev, [item.image as string]: true }))}
+                                    className="absolute inset-x-0 top-0 -z-20 h-[60%] w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                                />
                             </>
                         ) : (
                             <>
                                 {/* Tanpa gambar: cahaya blur brand + lencana ikon bercincin dengan gelembung kaca. */}
-                                <span aria-hidden className="absolute -top-16 -left-10 -z-10 size-48 rounded-full bg-primary/20 blur-3xl" />
-                                <span aria-hidden className="absolute -top-10 -right-12 -z-10 size-44 rounded-full bg-gold/30 blur-3xl" />
-                                <span className="absolute top-[15%] left-1/2 flex size-20 -translate-x-1/2 items-center justify-center rounded-full bg-white/80 p-1.5 shadow-[0_10px_30px_-12px_rgb(18_1_0/0.35)] ring-1 ring-white backdrop-blur-sm transition-transform duration-500 group-hover:scale-105 sm:size-24 dark:bg-white/10">
-                                    <span className="flex size-full items-center justify-center rounded-full bg-linear-to-br from-primary to-[#d14a1f] text-white">
-                                        <Lightbulb className="size-8" strokeWidth={1.75} aria-hidden />
-                                    </span>
-                                    <span aria-hidden className="absolute -right-2.5 -bottom-1.5 size-12 rounded-full bg-white/45 ring-1 ring-white/70 backdrop-blur-md dark:bg-white/10" />
-                                </span>
+                                <Lightbulb className="absolute top-[15%] left-1/2 size-16 -translate-x-1/2 text-primary transition-transform duration-500 group-hover:scale-110 sm:size-20" strokeWidth={1.5} aria-hidden />
                             </>
                         )}
 
-                        <NoTranslate className="font-display text-lg leading-tight font-semibold text-fg sm:text-xl">{item.label}</NoTranslate>
-                        {item.description && <span className="mt-1.5 line-clamp-2 max-w-[28ch] text-[12px] leading-relaxed text-muted sm:text-[13px]">{item.description}</span>}
-                        <span className="mt-3 inline-flex items-center gap-1 text-[12px] font-semibold text-primary opacity-80 transition-opacity group-hover:opacity-100">
+                        {/* Area putih di bawah gambar (40% bawah kartu): teks & tombol rata tengah dengan jarak sama. */}
+                        <span className="flex h-[40%] w-full flex-col items-center justify-center gap-2 px-4 sm:px-5">
+                        <NoTranslate className={'font-display text-[17px] leading-tight font-semibold text-fg sm:text-lg'}>{item.label}</NoTranslate>
+                        {item.description && <span className={cn('line-clamp-2 max-w-[32ch] text-[10px] leading-[1.4] sm:text-[11px]', 'text-muted')}>{item.description}</span>}
+                        <span className={cn('inline-flex h-8 items-center gap-1 rounded-full bg-primary-soft px-3.5 text-[12px] font-semibold transition-colors group-hover:bg-primary group-hover:text-white', 'text-primary')}>
                             Buka inovasi <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
+                        </span>
                         </span>
                         <span className="sr-only">(membuka tab baru)</span>
                     </a>
-                ))}
+                );
+                })}
             </div>
         </section>
     );
@@ -532,10 +551,9 @@ function ContactSection() {
               Dua panel: kiri panel gelap brand (sapaan, kontak, tombol WhatsApp & petunjuk arah) dengan cahaya merah/emas;
               kanan peta Google Maps tersemat (lazy, tanpa API key). Di HP bertumpuk: info lalu peta.
             */}
-            <div className="grid overflow-hidden rounded-[28px] ring-1 ring-line lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-                <div className="relative isolate overflow-hidden bg-ink p-6 text-white sm:p-8 lg:p-10">
-                    <span aria-hidden className="absolute -top-24 -left-20 -z-10 size-72 rounded-full bg-primary/50 blur-3xl" />
-                    <span aria-hidden className="absolute -right-16 -bottom-24 -z-10 size-64 rounded-full bg-gold-strong/20 blur-3xl" />
+            <div className="contact-panel relative isolate grid gap-2 overflow-hidden rounded-[32px] p-2 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+                <span aria-hidden className="footer-law-dots pointer-events-none absolute inset-0 -z-10" />
+                <div className="relative p-5 text-white sm:p-7 lg:p-9">
 
                     <p className="text-[11px] font-semibold tracking-[0.18em] text-gold uppercase">Layanan PTSP</p>
                     <p className="mt-2 max-w-md font-display text-2xl leading-snug font-semibold text-balance sm:text-[28px]">
@@ -545,7 +563,7 @@ function ContactSection() {
                         Silakan hubungi <NoTranslate className="font-semibold text-white">{site.name}</NoTranslate> melalui kanal berikut.
                     </p>
 
-                    <dl className="mt-8 grid gap-5 sm:grid-cols-2">
+                    <dl className="mt-7 grid gap-3 sm:grid-cols-2">
                         <ContactItem icon={<MapPin />} label="Alamat">
                             <a href={site.contact.mapsUrl} target="_blank" rel="noopener noreferrer" className="hover:text-gold">
                                 {site.contact.address}
@@ -567,11 +585,13 @@ function ContactSection() {
                                 </span>
                             )}
                         </ContactItem>
-                        <ContactItem icon={<Mail />} label="Email">
-                            <a href={`mailto:${site.contact.email}`} className="font-semibold break-all text-white hover:text-gold">
-                                {site.contact.email}
-                            </a>
-                        </ContactItem>
+                        {site.contact.email && (
+                            <ContactItem icon={<Mail />} label="Email">
+                                <a href={`mailto:${site.contact.email}`} className="font-semibold break-all text-white hover:text-gold">
+                                    {site.contact.email}
+                                </a>
+                            </ContactItem>
+                        )}
                         <ContactItem icon={<Clock />} label="Jam pelayanan">
                             {site.workHours.map((row) => (
                                 <span key={row.day} className="block">
@@ -581,15 +601,17 @@ function ContactSection() {
                         </ContactItem>
                     </dl>
 
-                    <div className="mt-8 flex flex-wrap gap-2">
-                        <a
-                            href={site.contact.whatsappUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex h-11 items-center gap-2 rounded-full bg-[#25D366] px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-                        >
-                            <MessageCircle className="size-4" aria-hidden /> WhatsApp PTSP
-                        </a>
+                    <div className="mt-7 flex flex-wrap gap-2">
+                        {site.contact.whatsappUrl && (
+                            <a
+                                href={site.contact.whatsappUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex h-11 items-center gap-2 rounded-full bg-[#25D366] px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+                            >
+                                <MessageCircle className="size-4" aria-hidden /> WhatsApp PTSP
+                            </a>
+                        )}
                         <a
                             href={site.contact.mapsUrl}
                             target="_blank"
@@ -601,7 +623,7 @@ function ContactSection() {
                     </div>
                 </div>
 
-                <div className="relative min-h-[320px] bg-surface-muted sm:min-h-[380px]">
+                <div className="relative min-h-[320px] overflow-hidden rounded-[26px] bg-surface-muted ring-1 ring-white/15 sm:min-h-[380px]">
                     {site.contact.mapsEmbedUrl ? (
                         <iframe
                             src={site.contact.mapsEmbedUrl}
@@ -624,12 +646,12 @@ function ContactSection() {
 
 function ContactItem({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
     return (
-        <div className="flex gap-3">
-            <dt className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-gold ring-1 ring-white/15 [&_svg]:size-[18px]">
+        <div className="flex gap-3 rounded-2xl p-4 ring-1 ring-white/20 transition-colors ring-inset hover:ring-white/40">
+            <dt className="flex shrink-0 pt-0.5 text-gold [&_svg]:size-5">
                 {icon}
                 <span className="sr-only">{label}</span>
             </dt>
-            <dd className="min-w-0 text-sm leading-relaxed text-white/75">
+            <dd className="min-w-0 text-[13px] leading-relaxed text-white/80">
                 <span className="mb-0.5 block text-[11px] font-semibold tracking-[0.12em] text-white/45 uppercase" aria-hidden>
                     {label}
                 </span>
@@ -644,9 +666,12 @@ function IntegrityZoneSection({ zones }: { zones: Props['integrityZones'] }) {
         <section id="zona-integritas" aria-labelledby="judul-zi">
             <SectionHeading id="judul-zi" title="Zona Integritas" action={<SeeAllLink href="/reformasi-birokrasi/zona-integritas">Selengkapnya</SeeAllLink>} />
             <div className="card p-5 sm:p-6">
-                <div className="mb-5 flex items-center gap-4 rounded-2xl bg-primary-soft p-4 sm:p-5">
-                    <ShieldCheck className="size-8 shrink-0 text-primary" aria-hidden />
-                    <p className="text-[13px] leading-relaxed text-fg">Berkomitmen mewujudkan Wilayah Bebas dari Korupsi (WBK) dan Wilayah Birokrasi Bersih dan Melayani (WBBM).</p>
+                <div className="mb-5 flex flex-col items-center gap-4 rounded-2xl bg-primary-soft p-5 text-center sm:flex-row sm:gap-6 sm:text-left">
+                    <img src="/assets/images/logo-pmpzi.webp" alt="Logo PMPZI Kementerian PANRB: Zona Integritas WBK dan WBBM" width={1100} height={1100} loading="lazy" className="size-28 shrink-0 object-contain sm:size-32" />
+                    <div>
+                        <p className="font-display text-[15px] font-semibold text-fg">Zona Integritas menuju WBK & WBBM</p>
+                        <p className="mt-1.5 text-[13px] leading-relaxed text-muted">Berkomitmen mewujudkan Wilayah Bebas dari Korupsi (WBK) dan Wilayah Birokrasi Bersih dan Melayani (WBBM).</p>
+                    </div>
                 </div>
                 <ul className="grid grid-cols-2 gap-2.5">
                     {zones.map((zone) => (
@@ -671,9 +696,6 @@ function FaqSection({ faqs }: { faqs: FaqItem[] }) {
         <section id="faq" aria-labelledby="judul-faq">
             <SectionHeading id="judul-faq" title="Pertanyaan Umum" action={<SeeAllLink href="/faq">Semua FAQ</SeeAllLink>} />
             <FaqAccordion faqs={faqs} />
-            <Link href="/jadwal-sidang" className="mt-5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-primary hover:underline">
-                <CalendarDays className="size-4" aria-hidden /> Cek jadwal sidang lengkap
-            </Link>
         </section>
     );
 }

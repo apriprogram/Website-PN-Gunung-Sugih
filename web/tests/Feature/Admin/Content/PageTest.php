@@ -112,7 +112,7 @@ class PageTest extends TestCase
         $this->assertSame(1, $page->status);
         $this->assertSame(0, $page->hits);
         $this->assertSame($user->id_user, $page->author);
-        $this->assertNull($page->deskripsi_seo);
+        $this->assertSame('Maklumat Pelayanan. Kami siap melayani.', $page->deskripsi_seo);
         $this->assertNotNull($page->date_post);
         $this->assertDatabaseHas('activity_records', ['model_name' => 'pages', 'model_id' => $page->id_pages]);
     }
@@ -152,7 +152,7 @@ class PageTest extends TestCase
         $this->assertSame('Sejarah PN Gunung Sugih', $page->judul);
         $this->assertSame(0, $page->status);
         $this->assertSame(40, $page->hits);
-        $this->assertSame('Sejarah berdirinya pengadilan', $page->deskripsi_seo);
+        $this->assertSame('Sejarah PN Gunung Sugih. Isi baru.', $page->deskripsi_seo);
     }
 
     public function test_toggle_status(): void

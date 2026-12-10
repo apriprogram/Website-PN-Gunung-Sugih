@@ -88,4 +88,22 @@ final class ContentHtml
 
         return Str::limit($text, $length);
     }
+
+    /**
+     * Ringkasan SEO otomatis dari judul + isi (dipakai berita, pengumuman, halaman): "Judul. Kalimat awal isi…".
+     * Admin tidak perlu mengisi manual; panjang dibatasi agar muat di kolom `deskripsi_seo`.
+     */
+    public static function seoSummary(?string $title, ?string $html, int $length = 160): ?string
+    {
+        $title = trim((string) preg_replace('/\s+/u', ' ', (string) $title));
+        $body = self::excerpt($html, 1000);
+        if ($title !== '' && $body !== '' && ! str_starts_with(mb_strtolower($body), mb_strtolower($title))) {
+            $text = rtrim($title, ' .').'. '.$body;
+        } else {
+            $text = $body !== '' ? $body : $title;
+        }
+        $text = Str::limit($text, $length - 3);
+
+        return $text === '' ? null : $text;
+    }
 }

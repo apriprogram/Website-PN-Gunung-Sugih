@@ -5,6 +5,10 @@
 
     RewriteEngine On
 
+    # supercms.pn-gunungsugih.go.id: halaman depan langsung ke panel admin
+    RewriteCond %{HTTP_HOST} ^supercms\. [NC]
+    RewriteRule ^$ /admin [R=302,L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

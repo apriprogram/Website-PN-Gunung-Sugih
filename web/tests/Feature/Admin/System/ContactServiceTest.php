@@ -12,15 +12,15 @@ class ContactServiceTest extends TestCase
     public function test_index_lists_services_with_whatsapp_link(): void
     {
         $this->actingAsAdmin();
-        ContactService::query()->create(['name' => 'Layanan Pengaduan', 'phone' => '082181361433']);
+        ContactService::query()->create(['name' => 'Layanan Pengaduan', 'phone' => '085800000000']);
 
         $this->get(route('admin.contact-services.index', ['q' => 'Pengaduan']))
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->component('admin/system/contact-services/index')
                 ->where('services.data.0.name', 'Layanan Pengaduan')
-                ->where('services.data.0.whatsappNumber', '6282181361433')
-                ->where('services.data.0.whatsappUrl', 'https://wa.me/6282181361433'));
+                ->where('services.data.0.whatsappNumber', '6285800000000')
+                ->where('services.data.0.whatsappUrl', 'https://wa.me/6285800000000'));
     }
 
     public function test_show_returns_json(): void
@@ -38,11 +38,11 @@ class ContactServiceTest extends TestCase
     {
         $this->actingAsAdmin();
 
-        $this->post(route('admin.contact-services.store'), ['name' => 'Pengaduan', 'desc' => '', 'phone' => '0821 8136-1433'])
+        $this->post(route('admin.contact-services.store'), ['name' => 'Pengaduan', 'desc' => '', 'phone' => '0858 0000-0000'])
             ->assertRedirect(route('admin.contact-services.index'));
 
         $service = ContactService::query()->where('name', 'Pengaduan')->firstOrFail();
-        $this->assertSame('082181361433', $service->phone);
+        $this->assertSame('085800000000', $service->phone);
         $this->assertNull($service->desc);
         $this->assertNotNull($service->date_post);
         $this->assertNotNull($service->last_update);
@@ -80,7 +80,7 @@ class ContactServiceTest extends TestCase
     public function test_emoji_is_rejected_and_search_is_safe(): void
     {
         $this->actingAsAdmin();
-        ContactService::query()->create(['name' => 'WhatsApp', 'phone' => '082181361433']);
+        ContactService::query()->create(['name' => 'WhatsApp', 'phone' => '085800000000']);
 
         $this->post(route('admin.contact-services.store'), ['name' => "Pengaduan \u{1F600}", 'desc' => "Cepat \u{1F680}", 'phone' => '0812345678'])
             ->assertStatus(302)

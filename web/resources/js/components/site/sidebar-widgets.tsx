@@ -1,7 +1,7 @@
 import { router } from '@inertiajs/react';
-import { BarChart3, ChevronLeft, ChevronRight, Clock, ExternalLink, Globe, Images, Search } from 'lucide-react';
+import { ArrowRight, BarChart3, ChevronLeft, ChevronRight, Clock, ExternalLink, Globe, Images, Search } from 'lucide-react';
 import type { FormEvent, ReactNode } from 'react';
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/cn';
@@ -21,8 +21,8 @@ export function Widget({ title, caption, icon, children, className }: { title: s
     return (
         <section aria-labelledby={id} className={cn('card relative p-5 sm:p-6', className)}>
             <div className="mb-5 flex items-center justify-between gap-3">
-                <h2 id={id} className="flex items-center gap-2 font-display text-[15px] font-semibold tracking-tight text-fg">
-                    {icon && <span className="text-primary [&_svg]:size-4">{icon}</span>}
+                <h2 id={id} className="flex items-center gap-2 font-display text-[13.5px] font-semibold tracking-tight text-fg">
+                    {icon && <span className="text-primary [&_svg]:size-3.5">{icon}</span>}
                     {title}
                 </h2>
                 {caption && <span className="rounded-full bg-surface-muted px-2.5 py-0.5 text-[11px] font-medium text-muted">{caption}</span>}
@@ -95,10 +95,10 @@ export function SearchWidget({ initial = '' }: { initial?: string }) {
                     onChange={(event) => setTerm(event.target.value)}
                     placeholder="Cari berita, pengumuman…"
                     aria-label="Kata kunci pencarian"
-                    className="min-w-0 flex-1"
+                    className="min-w-0 flex-1 rounded-full px-4"
                 />
-                <button type="submit" className="flex h-11 shrink-0 items-center justify-center rounded-full bg-primary px-4 text-[13px] font-semibold text-white transition-colors hover:bg-primary-hover">
-                    Cari
+                <button type="submit" aria-label="Cari" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-white transition-colors hover:bg-primary-hover">
+                    <Search className="size-[18px]" aria-hidden />
                 </button>
             </form>
         </Widget>
@@ -133,7 +133,7 @@ export function RelatedLinksWidget({ links }: { links: SiteShared['relatedLinks'
                             className="group flex min-h-14 items-center gap-3 rounded-xl px-2 py-1.5 text-[13px] font-medium text-fg transition-colors hover:bg-surface-muted hover:text-primary"
                         >
                             {link.logo && (
-                                <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-surface-muted p-1 transition-colors group-hover:bg-surface">
+                                <span className="flex size-10 shrink-0 items-center justify-center">
                                     <img src={link.logo} alt="" width={30} height={38} loading="lazy" className="h-full w-auto object-contain" />
                                 </span>
                             )}
@@ -241,17 +241,18 @@ export function AlbumWidget({ album }: { album: AlbumWithPhotos }) {
     const [viewer, setViewer] = useState<number | null>(null);
 
     const total = album.items.length;
+    useAutoAdvance(total, viewer !== null, setPhotoIndex);
     const photo = album.items[Math.min(photoIndex, total - 1)];
     if (!photo) return null;
 
     return (
         <Widget title={album.name} caption={total > 1 ? `${photoIndex + 1}/${total}` : 'Info Grafis'} icon={<Images />}>
             <button type="button" onClick={() => setViewer(photoIndex)} className="block w-full overflow-hidden rounded-2xl bg-surface-muted" aria-label={`Perbesar foto ${photo.title ?? album.name}`}>
-                <CoverImage key={photo.id} src={photo.image} alt={photo.title ?? album.name} className="aspect-[4/5] w-full" />
+                <CoverImage key={photo.id} src={photo.image} alt={photo.title ?? album.name} className="widget-photo-in aspect-[4/5] w-full" />
             </button>
             <div className="mt-3 flex items-center justify-between gap-2">
-                <SmartLink href={album.url} className="truncate text-[13px] font-semibold text-primary hover:underline">
-                    Lihat album
+                <SmartLink href={album.url} className="group inline-flex items-center gap-1.5 truncate text-[13px] font-semibold text-primary hover:underline">
+                    Lihat semua <ArrowRight className="size-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden />
                 </SmartLink>
                 {total > 1 && (
                     <div className="flex shrink-0 gap-1">
@@ -282,20 +283,45 @@ export function AlbumWidget({ album }: { album: AlbumWithPhotos }) {
 /** "Indeks Pelayanan Publik": tautan survei & laporan indeks + album hasil survei (bila ada). */
 export function ServiceIndexWidget({ links, album }: { links: { label: string; url: string; external: boolean }[]; album: AlbumWithPhotos | null }) {
     const [viewer, setViewer] = useState<number | null>(null);
-    const cover = album?.items[0] ?? null;
+    const [photoIndex, setPhotoIndex] = useState(0);
+    const total = album?.items.length ?? 0;
+    useAutoAdvance(total, viewer !== null, setPhotoIndex);
+    const cover = album?.items[Math.min(photoIndex, Math.max(total - 1, 0))] ?? null;
 
-    if (links.length === 0 && !cover) return null;
 
     return (
-        <Widget title="Indeks Pelayanan Publik" icon={<BarChart3 />}>
+        <Widget title="Indeks Pelayanan Publik" caption={total > 1 ? `${photoIndex + 1}/${total}` : undefined} icon={<BarChart3 />}>
+            {!cover && <CoverImage src={null} alt="Belum ada data Indeks Pelayanan Publik" className="mb-3 aspect-[4/5] w-full rounded-2xl" />}
             {album && cover && (
                 <>
-                    <button type="button" onClick={() => setViewer(0)} className="group relative mb-3 block w-full overflow-hidden rounded-2xl bg-surface-muted" aria-label={`Lihat ${album.name}`}>
-                        <CoverImage src={cover.image} alt={cover.title ?? album.name} className="aspect-[4/3] w-full transition-transform duration-500 group-hover:scale-[1.03]" />
-                        <span className="absolute inset-x-2 bottom-2 rounded-xl bg-fg/75 px-3 py-1.5 text-left text-xs font-medium text-white backdrop-blur">
-                            {album.name} · {album.items.length} foto
-                        </span>
+                    <button type="button" onClick={() => setViewer(photoIndex)} className="group relative block w-full overflow-hidden rounded-2xl bg-surface-muted" aria-label={`Perbesar foto ${cover.title ?? album.name}`}>
+                        <CoverImage key={cover.id} src={cover.image} alt={cover.title ?? album.name} className="widget-photo-in aspect-[4/5] w-full transition-transform duration-500 group-hover:scale-[1.03]" />
                     </button>
+                    <div className="mt-3 mb-2 flex items-center justify-between gap-2">
+                        <SmartLink href={album.url} className="group inline-flex items-center gap-1.5 truncate text-[13px] font-semibold text-primary hover:underline">
+                            Lihat semua <ArrowRight className="size-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                        </SmartLink>
+                        {total > 1 && (
+                            <div className="flex shrink-0 gap-1">
+                                <button
+                                    type="button"
+                                    aria-label={`Foto sebelumnya di ${album.name}`}
+                                    onClick={() => setPhotoIndex((photoIndex - 1 + total) % total)}
+                                    className="flex size-9 items-center justify-center rounded-full text-muted ring-1 ring-line ring-inset hover:bg-surface-muted hover:text-fg"
+                                >
+                                    <ChevronLeft className="size-4" />
+                                </button>
+                                <button
+                                    type="button"
+                                    aria-label={`Foto berikutnya di ${album.name}`}
+                                    onClick={() => setPhotoIndex((photoIndex + 1) % total)}
+                                    className="flex size-9 items-center justify-center rounded-full text-muted ring-1 ring-line ring-inset hover:bg-surface-muted hover:text-fg"
+                                >
+                                    <ChevronRight className="size-4" />
+                                </button>
+                            </div>
+                        )}
+                    </div>
                     <Lightbox photos={album.items} index={viewer} onIndexChange={setViewer} title={album.name} />
                 </>
             )}
@@ -367,4 +393,14 @@ export function SocialAccountsWidget({ social }: { social: SiteShared['social'] 
             )}
         </Widget>
     );
+}
+
+/** Ganti foto widget otomatis tiap 5 detik bila foto lebih dari satu (berhenti saat foto diperbesar). */
+function useAutoAdvance(total: number, paused: boolean, setIndex: (update: (index: number) => number) => void) {
+    useEffect(() => {
+        if (total < 2 || paused) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const timer = window.setInterval(() => setIndex((index) => (index + 1) % total), 5000);
+        return () => window.clearInterval(timer);
+    }, [total, paused, setIndex]);
 }

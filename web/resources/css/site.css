@@ -33,7 +33,22 @@
  * sehingga kolom teks tetap bersih.
  */
 .footer-law {
-    background-color: var(--primary);
+    /* Gradasi merah ke gelap kemerahan, dengan cahaya merah terang di kiri atas & emas tipis di kanan bawah. */
+    background-color: var(--ink);
+    background-image:
+        radial-gradient(60% 80% at 0% 0%, rgb(197 43 18 / 0.55), transparent 70%),
+        radial-gradient(45% 60% at 100% 100%, rgb(245 158 11 / 0.14), transparent 70%),
+        linear-gradient(160deg, var(--primary) 0%, var(--primary-hover) 40%, #3a0a03 75%, var(--ink) 100%);
+}
+
+/* Garis emas tipis di tepi atas footer. */
+.footer-law::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--gold-strong) 30%, var(--gold) 50%, var(--gold-strong) 70%, transparent);
+    opacity: 0.85;
 }
 
 .footer-law-dots {
@@ -51,7 +66,7 @@
 
 html:has(.site-shell) {
     scroll-behavior: smooth;
-    scroll-padding-top: 6rem;
+    scroll-padding-top: 5rem;
 }
 
 /* ------------------------------------------------------------------ Navbar */
@@ -115,7 +130,14 @@ html:has(.site-shell) {
 
 /* Judul slide: fluid 32px (HP) → 64px (≥ 1440px). Laptop pendek dibatasi 52px agar hero tetap muat satu layar. */
 .hero-title {
-    font-size: clamp(2rem, 1rem + 3.3vw, 4rem);
+    font-size: clamp(2rem, 0.9rem + 3.2vw, 4rem);
+    /* Grotesk tebal & rapat (Bricolage Grotesque 800, lebar sedikit dipadatkan). */
+    font-family: 'Bricolage Grotesque Variable', var(--font-display);
+    font-weight: 600;
+    font-stretch: 92%;
+    font-variation-settings: 'opsz' 96;
+    letter-spacing: -0.035em !important;
+    line-height: 1 !important;
 }
 
 @media (min-width: 64rem) and (max-height: 820px) {
@@ -125,49 +147,109 @@ html:has(.site-shell) {
 }
 
 /*
- * Reveal bertahap per slide (judul 60ms → deskripsi 150ms → tombol 240ms; kartu foto 120ms).
- * Tanpa opacity dasar: fill-mode `both` menyembunyikan elemen selama delay, dan slide yang keluar
- * tetap ikut crossfade wrapper (bukan hard cut). Restart otomatis setiap data-active berubah.
+ * Reveal bertahap per slide: judul terbuka dari bawah (mask) sambil fokus dari blur, deskripsi & tombol naik
+ * lembut dengan blur, kartu foto masuk dengan zoom + blur + sudut membuka. Slide yang keluar memudar ke atas
+ * dengan blur halus (transisi), lalu slide baru diputar ulang otomatis setiap data-active berubah.
  */
 .hero-section [data-active='true'] .hero-rise {
-    animation: hero-rise var(--dur-slow) var(--ease-out-expo) calc(var(--i, 0) * 90ms + 60ms) both;
+    animation: hero-rise 900ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 120ms + 120ms) both;
+}
+
+.hero-section [data-active='true'] .hero-title.hero-rise {
+    animation: hero-title-in 1000ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
 }
 
 .hero-section [data-active='true'] .hero-settle {
-    animation: hero-settle 800ms var(--ease-out-expo) 120ms both;
+    animation: hero-settle 1100ms cubic-bezier(0.16, 1, 0.3, 1) 150ms both;
+}
+
+.hero-section [data-active='false'] .hero-rise,
+.hero-section [data-active='false'] .hero-settle {
+    opacity: 0;
+    filter: blur(8px);
+    translate: 0 -14px;
+    transition:
+        opacity 450ms ease,
+        filter 450ms ease,
+        translate 450ms ease;
+}
+
+.hero-section [data-active='false'] .hero-settle {
+    translate: 0 0;
+    scale: 0.94;
+    transition:
+        opacity 500ms ease,
+        filter 500ms ease,
+        scale 500ms ease;
+}
+
+@keyframes hero-title-in {
+    from {
+        opacity: 0;
+        translate: 0 40px;
+        filter: blur(14px);
+        clip-path: inset(0 0 100% 0);
+    }
+    60% {
+        clip-path: inset(0 0 0 0);
+    }
+    to {
+        opacity: 1;
+        translate: 0 0;
+        filter: blur(0);
+        clip-path: inset(0 0 -20% 0);
+    }
 }
 
 @keyframes hero-rise {
     from {
         opacity: 0;
-        translate: 0 var(--rise);
+        translate: 0 24px;
+        filter: blur(10px);
     }
     to {
         opacity: 1;
         translate: 0 0;
+        filter: blur(0);
     }
 }
 
 @keyframes hero-settle {
     from {
         opacity: 0;
-        scale: 1.03;
+        scale: 0.88;
+        translate: 40px 0;
+        rotate: 2deg;
+        filter: blur(16px);
     }
     to {
         opacity: 1;
         scale: 1;
+        translate: 0 0;
+        rotate: 0deg;
+        filter: blur(0);
     }
 }
 
-/* Orbit emas: satu garis cahaya tipis & pelan mengelilingi kartu foto. */
+/* Orbit emas: garis tipis berketebalan rata (tanpa ujung meruncing) dengan glow lembut mengelilingi kartu foto. */
 .hero-orbit {
     fill: none;
     stroke: var(--gold);
-    stroke-width: 2;
+    stroke-width: 1.5;
     stroke-linecap: round;
-    stroke-dasharray: 90 910;
-    filter: drop-shadow(0 0 3px rgb(255 224 102 / 0.45));
+    stroke-dasharray: 110 890;
+    filter: drop-shadow(0 0 2px rgb(255 236 150 / 1)) drop-shadow(0 0 6px rgb(255 214 90 / 0.95)) drop-shadow(0 0 14px rgb(255 190 60 / 0.75)) drop-shadow(0 0 24px rgb(255 170 40 / 0.45));
     animation: hero-orbit 12s linear infinite;
+}
+
+/* Lapisan penebal lama dimatikan agar garis tidak meruncing. */
+.hero-orbit-mid,
+.hero-orbit-core {
+    display: none;
+}
+
+.hero-orbit-2 {
+    animation-delay: -6s;
 }
 
 @keyframes hero-orbit {
@@ -290,18 +372,6 @@ body:has(.site-shell) {
     }
 }
 
-/* HP: deret datar tanpa rotasi (snap & jarak diatur kelas Tailwind pada <ul>/<li>). */
-@media (max-width: 39.98rem) {
-    .service-arc {
-        perspective: none;
-    }
-
-    /* Ditulis pada kartu (bukan --ry/--rz per li) karena rule nth-child di atas lebih spesifik. */
-    .service-arc .service-card {
-        transform: none;
-    }
-}
-
 /* ----------------------------------------------------------- Reduced motion */
 /* app.css sudah memangkas durasi animasi/transisi secara global; di sini state akhir ditampilkan langsung. */
 @media (prefers-reduced-motion: reduce) {
@@ -321,7 +391,8 @@ body:has(.site-shell) {
     .hero-section .hero-rise,
     .hero-section .hero-settle,
     .drawer-item {
-        animation: none;
+        animation: none !important;
+        filter: none !important;
     }
 
     .hero-orbit {
@@ -348,4 +419,313 @@ body:has(.site-shell) {
         transition: none;
         transform: none !important;
     }
+}
+
+/* FAQ: buka/tutup jawaban <details> dengan animasi tinggi & opasitas yang halus (browser modern). */
+.faq-item {
+    interpolate-size: allow-keywords;
+}
+
+.faq-item::details-content {
+    block-size: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition:
+        block-size 350ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        opacity 300ms ease,
+        content-visibility 350ms allow-discrete;
+}
+
+.faq-item[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .faq-item::details-content {
+        transition: none;
+    }
+}
+
+/* Panel "Hubungi Kami": gradasi merah brand ke gelap kemerahan, senada footer. */
+.contact-panel {
+    background-color: var(--ink);
+    background-image:
+        radial-gradient(55% 70% at 0% 0%, rgb(197 43 18 / 0.6), transparent 70%),
+        radial-gradient(40% 55% at 0% 100%, rgb(245 158 11 / 0.16), transparent 70%),
+        linear-gradient(150deg, var(--primary) 0%, var(--primary-hover) 35%, #3a0a03 70%, var(--ink) 100%);
+}
+
+/* Pergantian foto widget panel kanan: foto baru masuk dengan sapuan diagonal, zoom-out & fokus dari blur. */
+.widget-photo-in {
+    animation: widget-photo-in 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes widget-photo-in {
+    from {
+        opacity: 0;
+        scale: 1.12;
+        filter: blur(12px) saturate(1.3);
+        clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
+    }
+    55% {
+        opacity: 1;
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    }
+    to {
+        opacity: 1;
+        scale: 1;
+        filter: blur(0) saturate(1);
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .widget-photo-in {
+        animation: none;
+    }
+}
+
+/* Hero di HP: judul lebih ringkas & rapat agar seimbang dengan foto dan tombol. */
+@media (max-width: 639.98px) {
+    .hero-title {
+        font-size: clamp(1.625rem, 1.1rem + 2.6vw, 2rem);
+        line-height: 1.08 !important;
+        letter-spacing: -0.025em !important;
+    }
+}
+
+/* Kartu aplikasi hero: semburat merah tipis dari pojok kanan bawah. */
+.service-arc .service-card {
+    background-image: radial-gradient(120% 90% at 100% 100%, rgb(197 43 18 / 0.16), rgb(197 43 18 / 0.05) 45%, transparent 70%);
+}
+
+/* ===== Widget aksesibilitas (components/site/accessibility-widget.tsx) ===== */
+.a11y-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
+    min-height: 6.25rem;
+    padding: 0.7rem;
+    border: 1px solid var(--color-line);
+    border-radius: 1rem;
+    background: var(--color-surface);
+    color: var(--color-fg);
+    text-align: left;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+.a11y-card-icon {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.6rem;
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+}
+.a11y-card-icon svg { width: 1.05rem; height: 1.05rem; }
+.a11y-card:hover { border-color: var(--color-primary); }
+.a11y-card[aria-pressed='true'] { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+.a11y-card[aria-pressed='true'] .a11y-card-icon { background: rgb(255 255 255 / 0.18); color: #fff; }
+.a11y-card:focus-visible,
+.a11y-reset:focus-visible { outline: 3px solid var(--color-gold); outline-offset: 2px; }
+.a11y-reset {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    border-radius: 9999px;
+    background: var(--color-ink);
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+.a11y-reset:hover { background: var(--color-primary); }
+
+/* Panel memakai ukuran tetap supaya tidak ikut membesar saat teks diperbesar. */
+html .a11y-panel { font-size: 16px; }
+
+/* Lapisan filter (kontras terang, balikkan warna, kejenuhan) — widget dikecualikan. */
+.site-shell > :not([data-a11y-widget]) { filter: var(--a11y-filter, none); }
+html.a11y-invert .site-shell :is(img, video, iframe, [style*='background-image']) { filter: invert(1) hue-rotate(180deg); }
+
+/* Kontras gelap. */
+html.a11y-contrastDark .site-shell,
+html.a11y-contrastDark .site-shell > :not([data-a11y-widget]),
+html.a11y-contrastDark .site-shell > :not([data-a11y-widget]) * {
+    background-color: #000 !important;
+    color: #fff !important;
+    border-color: #fff !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+html.a11y-contrastDark .site-shell > :not([data-a11y-widget]) :is(a, a *) { color: #ffe066 !important; }
+html.a11y-contrastDark .site-shell > :not([data-a11y-widget]) :is(input, select, textarea)::placeholder { color: #ccc !important; }
+
+/* Sembunyikan gambar. */
+html.a11y-hideImages .site-shell > :not([data-a11y-widget]) :is(img, picture, video, svg image, figure > img) { visibility: hidden !important; }
+html.a11y-hideImages .site-shell > :not([data-a11y-widget]) [style*='background-image'] { background-image: none !important; }
+
+/* Sorot tautan. */
+html.a11y-links .site-shell > :not([data-a11y-widget]) a {
+    text-decoration: underline !important;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 2px;
+    outline: 2px solid #f5c400;
+    outline-offset: 1px;
+    background-color: #fff3b0 !important;
+    color: #120100 !important;
+}
+html.a11y-links .site-shell > :not([data-a11y-widget]) a * { color: #120100 !important; }
+
+/* Spasi huruf & jarak baris. */
+html.a11y-letterSpacing-1 .site-shell > :not([data-a11y-widget]) * { letter-spacing: 0.05em !important; word-spacing: 0.1em !important; }
+html.a11y-letterSpacing-2 .site-shell > :not([data-a11y-widget]) * { letter-spacing: 0.1em !important; word-spacing: 0.2em !important; }
+html.a11y-letterSpacing-3 .site-shell > :not([data-a11y-widget]) * { letter-spacing: 0.16em !important; word-spacing: 0.3em !important; }
+html.a11y-lineHeight-1 .site-shell > :not([data-a11y-widget]) * { line-height: 1.8 !important; }
+html.a11y-lineHeight-2 .site-shell > :not([data-a11y-widget]) * { line-height: 2 !important; }
+html.a11y-lineHeight-3 .site-shell > :not([data-a11y-widget]) * { line-height: 2.4 !important; }
+
+/* Rata teks (konten utama). */
+html.a11y-textAlign-1 .site-shell main :is(p, li, h1, h2, h3, h4, h5, h6, td, dd, blockquote) { text-align: left !important; }
+html.a11y-textAlign-2 .site-shell main :is(p, li, h1, h2, h3, h4, h5, h6, td, dd, blockquote) { text-align: center !important; }
+html.a11y-textAlign-3 .site-shell main :is(p, li, h1, h2, h3, h4, h5, h6, td, dd, blockquote) { text-align: right !important; }
+html.a11y-textAlign-4 .site-shell main :is(p, li, td, dd, blockquote) { text-align: justify !important; }
+
+/* Ramah disleksia: huruf sederhana tanpa kait, jarak lebih lega. */
+html.a11y-dyslexia .site-shell > :not([data-a11y-widget]),
+html.a11y-dyslexia .site-shell > :not([data-a11y-widget]) * {
+    font-family: 'Comic Sans MS', 'Comic Neue', Verdana, Tahoma, sans-serif !important;
+    font-style: normal !important;
+}
+html.a11y-dyslexia .site-shell > :not([data-a11y-widget]) :is(p, li, td, dd) { letter-spacing: 0.04em; word-spacing: 0.12em; line-height: 1.75; }
+html.a11y-dyslexia .site-shell :is(.fa, .fas, .far, .fab, .fa-solid, .fa-regular, .fa-brands) { font-family: 'Font Awesome 6 Free', 'Font Awesome 6 Brands' !important; }
+
+/* Narator: tunjukkan elemen yang bisa dibacakan. */
+html.a11y-narrator .site-shell > :not([data-a11y-widget]) :is(p, li, h1, h2, h3, h4, h5, h6, a, button, td, img):hover {
+    outline: 2px dashed var(--color-primary);
+    outline-offset: 2px;
+    cursor: help;
+}
+
+/* Kursor besar. */
+html.a11y-bigCursor-1, html.a11y-bigCursor-1 * {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24'%3E%3Cpath d='M4 2l16 10-7 1.5L9.5 21z' fill='%23000' stroke='white' stroke-width='1.5'/%3E%3C/svg%3E") 6 3, auto !important;
+}
+html.a11y-bigCursor-2, html.a11y-bigCursor-2 * {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24'%3E%3Cpath d='M4 2l16 10-7 1.5L9.5 21z' fill='white' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E") 6 3, auto !important;
+}
+
+/* Sorot judul. */
+html.a11y-headings .site-shell > :not([data-a11y-widget]) :is(h1, h2, h3, h4, h5, h6) {
+    outline: 3px solid var(--color-gold) !important;
+    outline-offset: 3px;
+    background-color: rgb(255 224 102 / 0.18);
+}
+
+/* Hentikan animasi. */
+html.a11y-stopAnimation *,
+html.a11y-stopAnimation *::before,
+html.a11y-stopAnimation *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+}
+
+@media print { [data-a11y-widget] { display: none !important; } }
+
+/* ===== Judul hero: kata demi kata naik dari balik mask + kilau emas sekali lewat ===== */
+.hero-word {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    /* Ruang ekstra agar huruf berekor (g, y, p) dan text-shadow tidak terpotong mask. */
+    padding: 0.06em 0.04em 0.16em;
+    margin: -0.06em -0.04em -0.16em;
+}
+
+.hero-word-inner {
+    display: inline-block;
+    transform-origin: 0% 100%;
+    will-change: transform, opacity, filter;
+}
+
+.hero-section [data-active='true'] .hero-word-inner {
+    animation: hero-word-in 1000ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--w, 0) * 75ms + 120ms) both;
+}
+
+.hero-section [data-active='false'] .hero-word-inner {
+    opacity: 0;
+    translate: 0 -35%;
+    filter: blur(6px);
+    transition:
+        opacity 380ms ease,
+        translate 380ms ease,
+        filter 380ms ease;
+}
+
+@keyframes hero-word-in {
+    from {
+        opacity: 0;
+        translate: 0 110%;
+        rotate: 7deg;
+        filter: blur(8px);
+    }
+    55% {
+        opacity: 1;
+        filter: blur(0);
+    }
+    to {
+        opacity: 1;
+        translate: 0 0;
+        rotate: 0deg;
+        filter: blur(0);
+    }
+}
+
+/* Kilau emas menyapu HURUF judul (gradien di-clip ke teks) setelah kata-kata tampil. */
+.hero-word-inner {
+    /* Emas metalik: gradien vertikal emas + pita kilau putih yang menyapu. */
+    background-image:
+        linear-gradient(105deg, transparent 0%, transparent 40%, rgb(255 255 255 / 0.95) 48%, rgb(255 250 220 / 1) 50%, rgb(255 255 255 / 0.95) 52%, transparent 60%, transparent 100%),
+        linear-gradient(180deg, #fff4c2 0%, #ffd96a 38%, #f2b632 62%, #e7a21b 78%, #ffe08a 100%);
+    background-size: 300% 100%, 100% 100%;
+    background-position: 100% 0, 0 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: none;
+    color: #fff;
+}
+
+.hero-section [data-active='true'] .hero-word-inner {
+    animation:
+        hero-word-in 1000ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--w, 0) * 75ms + 120ms) both,
+        hero-title-shine 1600ms ease-in-out calc(var(--w, 0) * 90ms + 1050ms) both;
+}
+
+@keyframes hero-title-shine {
+    from {
+        background-position: 100% 0, 0 0;
+    }
+    to {
+        background-position: 0% 0, 0 0;
+    }
+}
+
+html.a11y-stopAnimation .hero-word-inner {
+    animation: none !important;
+    opacity: 1;
+    translate: none;
+    filter: none;
+}
+
+/* Bayangan judul lewat filter (text-shadow menutupi teks bergradien). */
+.hero-title-anim {
+    text-shadow: none !important;
+    filter: drop-shadow(0 2px 2px rgb(18 1 0 / 0.45)) drop-shadow(0 0 18px rgb(255 190 60 / 0.25));
 }

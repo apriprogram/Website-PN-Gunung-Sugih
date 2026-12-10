@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ArrowUpRight, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { ArrowUpRight, LockKeyhole, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 
 import { NoTranslate } from './no-translate';
 import { SocialLinks } from './social-links';
@@ -43,8 +43,16 @@ export function SiteFooter() {
                     <p className="mt-5 max-w-sm text-[13px] leading-relaxed text-white/80">
                         Website resmi Pengadilan Negeri Gunung Sugih sebagai kanal informasi publik, layanan hukum, berita, dan pengumuman resmi di wilayah {site.region}.
                     </p>
-                    <div className="mt-5">
+                    <div className="mt-5 flex flex-wrap items-center gap-2">
                         <SocialLinks social={site.social} variant="dark" compact />
+                        <a
+                            href={site.loginUrl}
+                            aria-label="Login panel admin"
+                            title="Login admin"
+                            className="flex size-10 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white hover:text-primary"
+                        >
+                            <LockKeyhole className="size-4" aria-hidden />
+                        </a>
                     </div>
                 </div>
 
@@ -88,12 +96,14 @@ export function SiteFooter() {
                                 {site.contact.address}
                             </a>
                         </li>
-                        <li className="flex gap-2.5">
-                            <Mail className="mt-0.5 size-4 shrink-0 text-white/60" aria-hidden />
-                            <a href={`mailto:${site.contact.email}`} className="break-all hover:text-white hover:underline">
-                                {site.contact.email}
-                            </a>
-                        </li>
+                        {site.contact.email && (
+                            <li className="flex gap-2.5">
+                                <Mail className="mt-0.5 size-4 shrink-0 text-white/60" aria-hidden />
+                                <a href={`mailto:${site.contact.email}`} className="break-all hover:text-white hover:underline">
+                                    {site.contact.email}
+                                </a>
+                            </li>
+                        )}
                         {site.services
                             .filter((service) => service.phone)
                             .map((service) => (
@@ -107,16 +117,18 @@ export function SiteFooter() {
                                     </span>
                                 </li>
                             ))}
-                        <li className="flex gap-2.5">
-                            <MessageCircle className="mt-0.5 size-4 shrink-0 text-white/60" aria-hidden />
-                            <a href={site.contact.whatsappUrl} target="_blank" rel="noopener noreferrer" className="hover:text-white hover:underline">
-                                WhatsApp PTSP
-                            </a>
-                        </li>
+                        {site.contact.whatsappUrl && (
+                            <li className="flex gap-2.5">
+                                <MessageCircle className="mt-0.5 size-4 shrink-0 text-white/60" aria-hidden />
+                                <a href={site.contact.whatsappUrl} target="_blank" rel="noopener noreferrer" className="hover:text-white hover:underline">
+                                    WhatsApp PTSP
+                                </a>
+                            </li>
+                        )}
                     </ul>
                 </div>
             </div>
-            <div className="border-t border-white/15 bg-black/15">
+            <div className="border-t border-white/10 bg-black/25 backdrop-blur-sm">
                 <div className="container-page flex flex-col gap-1 py-6 text-xs text-white/70 sm:flex-row sm:items-center sm:justify-between">
                     <p>
                         &copy; {year} <NoTranslate>Pengadilan Negeri Gunung Sugih</NoTranslate>. Semua hak dilindungi.

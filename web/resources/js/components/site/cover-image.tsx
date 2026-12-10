@@ -1,8 +1,6 @@
-import { usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
 import { cn } from '@/lib/cn';
-import type { SharedProps } from '@/types';
 
 interface Props {
     src: string | null | undefined;
@@ -11,15 +9,17 @@ interface Props {
     loading?: 'lazy' | 'eager';
 }
 
+/** Logo garis PN Gunung Sugih, dipakai saat gambar/data belum ada. */
+const PLACEHOLDER_LOGO = '/assets/images/logo-placeholder.webp';
+
 /** Gambar sampul dengan pengganti bertanda logo bila file kosong atau gagal dimuat. */
 export function CoverImage({ src, alt, className, loading = 'lazy' }: Props) {
-    const { app } = usePage<SharedProps>().props;
     const [failedSrc, setFailedSrc] = useState<string | null>(null);
 
     if (!src || failedSrc === src) {
         return (
-            <div role={alt ? 'img' : undefined} aria-label={alt || undefined} className={cn('flex items-center justify-center bg-surface-muted', className)}>
-                <img src={app.logoSmall} alt="" className="h-1/3 max-h-16 min-h-8 w-auto opacity-25 grayscale" />
+            <div role={alt ? 'img' : undefined} aria-label={alt || undefined} className={cn('flex items-center justify-center bg-white', className)}>
+                <img src={PLACEHOLDER_LOGO} alt="" className="h-2/5 max-h-32 w-auto object-contain opacity-30" />
             </div>
         );
     }

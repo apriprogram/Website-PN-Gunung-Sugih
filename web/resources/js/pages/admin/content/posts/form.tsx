@@ -1,6 +1,5 @@
 import { PostForm } from '@/components/admin/content/post-form';
 import type { PostRow } from '@/components/admin/content/types';
-import { PageHeader } from '@/components/admin/page-header';
 import AdminLayout from '@/layouts/admin-layout';
 import type { Option, PageProps } from '@/types';
 
@@ -16,12 +15,9 @@ export default function PostFormPage({ post, categoryOptions }: PageProps<Props>
 
     return (
         <AdminLayout title={title} breadcrumbs={[{ label: 'Berita & Artikel', href: route('admin.posts.index') }, { label: isEdit ? 'Ubah' : 'Tambah' }]}>
-            <PageHeader
+            <PostForm
                 title={title}
                 description={isEdit ? post.title : 'Berita kegiatan atau artikel. Simpan sebagai draf bila belum siap ditayangkan.'}
-            />
-
-            <PostForm
                 record={post}
                 categoryOptions={categoryOptions}
                 defaultCategory={2}

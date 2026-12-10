@@ -33,19 +33,29 @@ class ShareSiteData
         // SEO bawaan (canonical, gambar, deskripsi umum); halaman detail menimpanya lewat prop `seo` sendiri.
         Inertia::share('seo', static fn (): array => Seo::defaults());
 
-        Inertia::share('site', fn (): array => [
+        Inertia::share('site', fn (): array => $this->siteData());
+
+        return $next($request);
+    }
+
+    /** @return array<string, mixed> */
+    private function siteData(): array
+    {
+        $services = $this->services();
+
+        return [
             'name' => config('pngs.name'),
             'region' => config('pngs.region'),
             'menu' => $this->navigation->tree(),
             'contact' => [
-                'address' => config('pngs.contact.address'),
-                'email' => config('pngs.contact.email'),
-                'whatsappUrl' => config('pngs.contact.whatsapp_url'),
+                'address' => \App\Support\SiteSettings::address(),
+                'email' => \App\Support\SiteSettings::email(),
+                'whatsappUrl' => $this->whatsappUrl($services),
                 'mapsUrl' => config('pngs.contact.maps_url'),
                 'mapsEmbedUrl' => config('pngs.contact.maps_embed_url'),
             ],
-            'workHours' => config('pngs.work_hours'),
-            'services' => $this->services(),
+            'workHours' => \App\Support\SiteSettings::workHours(),
+            'services' => $services,
             'social' => $this->social(),
             'quickLinks' => $this->quickLinks->forSite(),
             'relatedLinks' => config('pngs.related_links'),
@@ -55,9 +65,25 @@ class ShareSiteData
                 'hearingSchedule' => config('pngs.sipp.hearing_schedule'),
             ],
             'loginUrl' => route('login'),
-        ]);
+        ];
+    }
 
-        return $next($request);
+    /**
+     * Tautan WhatsApp PTSP di header/footer/widget, dari menu admin "Layanan Kontak".
+     * Utamakan layanan yang namanya memuat PTSP/WhatsApp; tanpa nomor → null (tombol disembunyikan).
+     *
+     * @param list<array{name: string, whatsapp: string|null}> $services
+     */
+    private function whatsappUrl(array $services): ?string
+    {
+        $withNumber = array_values(array_filter($services, static fn (array $s): bool => $s['whatsapp'] !== null));
+        $preferred = array_values(array_filter($withNumber, static fn (array $s): bool => preg_match('/ptsp|whats\s*app|\bwa\b/i', $s['name']) === 1));
+        $service = $preferred[0] ?? $withNumber[0] ?? null;
+
+        return $service === null ? null : 'https://api.whatsapp.com/send/?'.http_build_query([
+            'phone' => $service['whatsapp'],
+            'text' => 'PTSP PN GUNUNG SUGIH SIAP MEMBANTU ANDA',
+        ]);
     }
 
     /** @return list<array{id: int, name: string, description: string|null, phone: string|null, whatsapp: string|null}> */

@@ -1,10 +1,10 @@
 import { Dialog, DialogBackdrop, DialogPanel, Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { ChevronDown, ExternalLink, LogOut, Menu as MenuIcon, Moon, Sun, UserRound, X } from 'lucide-react';
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 
-import { adminNavigation, isNavActive, siteSettingNavigation } from '@/components/admin/navigation';
+import { adminNavigation, isNavActive, siteSettingNavigation, type NavItem } from '@/components/admin/navigation';
 import { Avatar } from '@/components/ui/avatar';
 import { FlashToaster } from '@/components/ui/flash-toaster';
 import { IconButton } from '@/components/ui/icon-button';
@@ -177,8 +177,8 @@ function Sidebar({ onClose }: { onClose?: () => void }) {
                                 const Icon = item.icon;
                                 return (
                                     <li key={item.route}>
-                                        <Link
-                                            href={route(item.route)}
+                                        <SidebarLink
+                                            item={item}
                                             aria-current={active ? 'page' : undefined}
                                             className={cn(
                                                 'relative flex h-10 items-center gap-3 rounded-xl px-3 text-[13px] font-medium transition-colors',
@@ -188,7 +188,8 @@ function Sidebar({ onClose }: { onClose?: () => void }) {
                                             {active && <span aria-hidden className="absolute top-2 bottom-2 -left-3 w-1 rounded-r-full bg-gold" />}
                                             <Icon className={cn('size-[18px] shrink-0', active ? 'text-gold' : 'text-white/50')} />
                                             <span className="truncate">{item.label}</span>
-                                        </Link>
+                                            {item.external && <ExternalLink aria-hidden className="ml-auto size-3.5 shrink-0 text-white/35" />}
+                                        </SidebarLink>
                                     </li>
                                 );
                             })}
@@ -200,6 +201,14 @@ function Sidebar({ onClose }: { onClose?: () => void }) {
             <SidebarUser />
         </div>
     );
+}
+
+/** Tautan sidebar: Inertia Link, atau <a> tab baru untuk menu eksternal (Media Drive). */
+function SidebarLink({ item, ...props }: { item: NavItem } & Pick<ComponentProps<'a'>, 'className' | 'aria-current' | 'children'>) {
+    if (item.external) {
+        return <a href={route(item.route)} target="_blank" rel="noopener" {...props} />;
+    }
+    return <Link href={route(item.route)} {...props} />;
 }
 
 function SidebarUser() {

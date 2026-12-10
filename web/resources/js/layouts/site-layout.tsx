@@ -5,6 +5,7 @@ import '../../css/site.css';
 import { Head, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
+import { AccessibilityWidget } from '@/components/site/accessibility-widget';
 import { TRANSLATE_ELEMENT_ID } from '@/components/site/google-translate';
 import { SiteFooter } from '@/components/site/site-footer';
 import { SiteHeader } from '@/components/site/site-header';
@@ -66,14 +67,15 @@ export default function SiteLayout({ title, description, hero, children }: Props
                 Lewati ke konten
             </a>
 
-            <SiteHeader overHero={Boolean(hero)} />
+            <SiteHeader />
 
-            <main id="konten" className="flex-1">
+            <main id="konten" tabIndex={-1} className="flex-1 outline-none">
                 {hero}
                 {children}
             </main>
 
             <SiteFooter />
+            <AccessibilityWidget />
             <div id={TRANSLATE_ELEMENT_ID} hidden />
         </div>
     );

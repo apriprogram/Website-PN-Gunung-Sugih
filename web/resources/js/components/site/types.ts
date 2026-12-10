@@ -33,7 +33,7 @@ export interface SiteShared {
     name: string;
     region: string;
     menu: SiteMenuItem[];
-    contact: { address: string; email: string; whatsappUrl: string; mapsUrl: string; mapsEmbedUrl?: string | null };
+    contact: { address: string; email: string | null; whatsappUrl: string | null; mapsUrl: string; mapsEmbedUrl?: string | null };
     workHours: { day: string; time: string }[];
     services: ContactServiceItem[];
     social: Partial<Record<'facebook' | 'instagram' | 'youtube' | 'twitter', string>>;

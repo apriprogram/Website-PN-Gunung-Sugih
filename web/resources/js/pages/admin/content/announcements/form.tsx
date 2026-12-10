@@ -1,6 +1,5 @@
 import { PostForm } from '@/components/admin/content/post-form';
 import type { AnnouncementRow } from '@/components/admin/content/types';
-import { PageHeader } from '@/components/admin/page-header';
 import AdminLayout from '@/layouts/admin-layout';
 import type { Option, PageProps } from '@/types';
 
@@ -15,13 +14,19 @@ export default function AnnouncementFormPage({ announcement, categoryOptions }: 
     const title = isEdit ? 'Ubah pengumuman' : 'Buat pengumuman';
 
     return (
-        <AdminLayout title={title} breadcrumbs={[{ label: 'Pengumuman', href: route('admin.announcements.index') }, { label: isEdit ? 'Ubah' : 'Tambah' }]}>
-            <PageHeader
+        <AdminLayout
+            title={title}
+            breadcrumbs={[
+                {
+                    label: 'Pengumuman',
+                    href: route('admin.announcements.index'),
+                },
+                { label: isEdit ? 'Ubah' : 'Tambah' },
+            ]}
+        >
+            <PostForm
                 title={title}
                 description={isEdit ? announcement.title : 'Pilih kategori yang sesuai agar pengumuman tampil di daftar yang tepat di website.'}
-            />
-
-            <PostForm
                 record={announcement}
                 categoryOptions={categoryOptions}
                 defaultCategory=""

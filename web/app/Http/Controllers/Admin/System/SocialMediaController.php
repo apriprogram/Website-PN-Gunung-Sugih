@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\System\SocialMediaRequest;
 use App\Models\SocialMedia;
 use App\Services\ActivityLogger;
+use App\Support\SiteSettings;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -25,6 +26,8 @@ class SocialMediaController extends Controller
                 SocialMediaRequest::NETWORKS,
                 array_map(static fn (string $network): string => $links[$network] ?? '', SocialMediaRequest::NETWORKS),
             ),
+            'email' => SiteSettings::email() ?? '',
+            'address' => SiteSettings::address(),
         ]);
     }
 
@@ -33,7 +36,10 @@ class SocialMediaController extends Controller
         $social = SocialMedia::current();
         // `id` tidak fillable sehingga firstOrNew() tidak mengisinya bila baris belum ada.
         $social->id = SocialMedia::SINGLETON_ID;
-        $social->fill($request->validated())->save();
+        $data = $request->validated();
+        SiteSettings::put(['email' => $data['email'] ?? '', 'address' => $data['address'] ?? '']);
+        unset($data['email'], $data['address']);
+        $social->fill($data)->save();
 
         ActivityLogger::log('sosial_media', SocialMedia::SINGLETON_ID, 'ubah tautan media sosial');
 

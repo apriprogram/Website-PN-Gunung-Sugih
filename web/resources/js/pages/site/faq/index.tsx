@@ -74,9 +74,11 @@ export default function FaqIndex({ faqs, categories, filters }: Props) {
                     <div className="rounded-card bg-primary-soft p-6">
                         <h2 className="font-display text-lg font-semibold text-fg">Belum menemukan jawaban?</h2>
                         <p className="mt-2 text-sm text-muted">Petugas PTSP siap membantu melalui WhatsApp atau datang langsung ke kantor pada jam layanan.</p>
-                        <a href={site.contact.whatsappUrl} target="_blank" rel="noopener noreferrer" className={`${buttonClasses({ variant: 'primary', size: 'sm' })} mt-5`}>
-                            Tanya lewat WhatsApp
-                        </a>
+                        {site.contact.whatsappUrl && (
+                            <a href={site.contact.whatsappUrl} target="_blank" rel="noopener noreferrer" className={`${buttonClasses({ variant: 'primary', size: 'sm' })} mt-5`}>
+                                Tanya lewat WhatsApp
+                            </a>
+                        )}
                     </div>
                 </aside>
             </section>

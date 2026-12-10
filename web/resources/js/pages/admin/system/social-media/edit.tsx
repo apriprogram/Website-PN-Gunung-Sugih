@@ -1,4 +1,5 @@
 import { useForm } from '@inertiajs/react';
+import { Mail, MapPin } from 'lucide-react';
 import type { FormEvent } from 'react';
 
 import { SocialIcon, socialLabels, type SocialNetwork } from '@/components/admin/system/social-icons';
@@ -22,14 +23,19 @@ const placeholders: Record<SocialNetwork, string> = {
 
 interface Props {
     links: Record<SocialNetwork, string>;
+    email: string;
+    address: string;
 }
+
+type FormData = Record<SocialNetwork, string> & { email: string; address: string };
 
 function isUrl(value: string): boolean {
     return /^https?:\/\/\S+\.\S+/i.test(value.trim());
 }
 
-export default function SocialMediaEdit({ links }: PageProps<Props>) {
-    const form = useForm<Record<SocialNetwork, string>>({ ...links });
+export default function SocialMediaEdit({ links, email, address }: PageProps<Props>) {
+    const form = useForm<FormData>({ ...links, email, address });
+    const emailActive = /^\S+@\S+\.\S+$/.test(form.data.email.trim());
 
     const submit = (event: FormEvent) => {
         event.preventDefault();
@@ -38,7 +44,7 @@ export default function SocialMediaEdit({ links }: PageProps<Props>) {
 
     return (
         <AdminLayout title="Media Sosial" breadcrumbs={[{ label: 'Media Sosial' }]}>
-            <PageHeader title="Media Sosial" description="Tautan akun resmi yang tampil di header dan footer website. Kosongkan bila akun tidak digunakan." />
+            <PageHeader title="Media Sosial" description="Tautan akun, email, dan alamat resmi yang tampil di header dan footer website. Kosongkan bila tidak digunakan." />
 
             <form onSubmit={submit} className="grid gap-5 xl:grid-cols-[1fr_360px]" noValidate>
                 <Card>
@@ -61,6 +67,34 @@ export default function SocialMediaEdit({ links }: PageProps<Props>) {
                                 )}
                             </Field>
                         ))}
+                        <Field label="Email resmi" error={form.errors.email}>
+                            {(field) => (
+                                <Input
+                                    {...field}
+                                    type="email"
+                                    inputMode="email"
+                                    autoComplete="off"
+                                    maxLength={100}
+                                    placeholder="ptsp@contoh.go.id"
+                                    leading={<Mail className="size-4" aria-hidden />}
+                                    value={form.data.email}
+                                    onChange={(e) => form.setData('email', e.target.value)}
+                                />
+                            )}
+                        </Field>
+                        <Field label="Alamat kantor" hint="Tampil di bagian atas website, footer, dan Hubungi Kami. Kosongkan untuk memakai alamat bawaan." error={form.errors.address}>
+                            {(field) => (
+                                <Input
+                                    {...field}
+                                    autoComplete="off"
+                                    maxLength={255}
+                                    placeholder="Jl. Negara No. 100, Kec. Gunung Sugih, Kab. Lampung Tengah, Lampung"
+                                    leading={<MapPin className="size-4" aria-hidden />}
+                                    value={form.data.address}
+                                    onChange={(e) => form.setData('address', e.target.value)}
+                                />
+                            )}
+                        </Field>
                     </CardBody>
                 </Card>
 
@@ -105,6 +139,17 @@ export default function SocialMediaEdit({ links }: PageProps<Props>) {
                                         </li>
                                     );
                                 })}
+                                <li className="col-span-2">
+                                    <div className={cn('flex items-center gap-3 rounded-2xl p-3 ring-1 ring-line ring-inset', !emailActive && 'ring-dashed')}>
+                                        <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-full', emailActive ? 'bg-ink text-gold' : 'bg-surface-muted text-subtle')}>
+                                            <Mail className="size-[18px]" aria-hidden />
+                                        </span>
+                                        <span className="min-w-0">
+                                            <span className="block truncate text-[13px] font-medium text-fg">{emailActive ? form.data.email.trim() : 'Email'}</span>
+                                            <span className={cn('block text-[11px]', emailActive ? 'text-success' : 'text-subtle')}>{emailActive ? 'Aktif' : 'Belum diisi'}</span>
+                                        </span>
+                                    </div>
+                                </li>
                             </ul>
                         </CardBody>
                     </Card>

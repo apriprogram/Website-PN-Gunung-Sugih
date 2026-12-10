@@ -21,7 +21,7 @@ interface Props {
 export function PageHero({ title, description, breadcrumbs = [], children, className }: Props) {
     return (
         <section className={cn('border-b border-line bg-surface-muted text-fg', className)}>
-            <div className="container-page pt-28 pb-12 sm:pt-36 sm:pb-16">
+            <div className="container-page pt-12 pb-12 sm:pt-16 sm:pb-16">
                 <Breadcrumbs items={breadcrumbs} />
                 <h1 className="mt-6 max-w-4xl font-display text-[26px] leading-tight font-semibold tracking-tight text-balance sm:text-4xl">
                     {title}

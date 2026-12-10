@@ -10,7 +10,7 @@ export function FaqAccordion({ faqs, showCategory = false }: { faqs: FaqItem[]; 
     return (
         <div className="card divide-y divide-line">
             {faqs.map((faq) => (
-                <details key={faq.id} id={`faq-${faq.id}`} className="group px-5 py-1 sm:px-6">
+                <details key={faq.id} id={`faq-${faq.id}`} className="faq-item group px-5 py-1 sm:px-6">
                     <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 text-sm font-semibold text-fg hover:text-primary [&::-webkit-details-marker]:hidden">
                         <span className="flex flex-col gap-1.5">
                             {showCategory && (
@@ -20,7 +20,7 @@ export function FaqAccordion({ faqs, showCategory = false }: { faqs: FaqItem[]; 
                             )}
                             {faq.question}
                         </span>
-                        <ChevronDown className="size-4 shrink-0 text-subtle transition-transform group-open:rotate-180" aria-hidden />
+                        <ChevronDown className="size-4 shrink-0 text-subtle transition-transform duration-300 group-open:rotate-180" aria-hidden />
                     </summary>
                     <HtmlContent html={faq.answer} className="pb-4 text-sm text-muted" />
                 </details>

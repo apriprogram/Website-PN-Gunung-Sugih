@@ -5,6 +5,8 @@
 @import '@fontsource/poppins/500.css';
 @import '@fontsource/poppins/600.css';
 @import '@fontsource/poppins/700.css';
+/* Bricolage Grotesque: khusus judul hero beranda (.hero-title di site.css). */
+@import '@fontsource-variable/bricolage-grotesque';
 
 @source '../views/**/*.blade.php';
 @source '../js/**/*.{ts,tsx}';
@@ -187,7 +189,8 @@
 
     /* Kontainer website publik: selebar layar, hanya padding samping (tanpa batas max-width). */
     .container-page {
-        @apply w-full px-4 sm:px-6 lg:px-10 2xl:px-14;
+        /* Lebar konten maksimum 1520px, rata tengah (layar lebar tidak melebar sampai tepi). */
+        @apply mx-auto w-full max-w-[1520px] px-4 sm:px-6 lg:px-8;
     }
 
     .card {
@@ -244,16 +247,78 @@
         @apply aspect-video h-auto w-full rounded-xl;
     }
 
+    /* Tabel konten lama: bergulir horizontal di HP, header tidak terpotong per huruf, lebar inline diabaikan. */
+    .prose-content .table-scroll {
+        @apply my-5 w-full max-w-full overflow-x-auto rounded-2xl ring-1 ring-line ring-inset;
+    }
+
     .prose-content table {
-        @apply block w-full overflow-x-auto border-collapse text-sm;
+        @apply w-full text-[13px] sm:text-sm;
+        border-collapse: separate;
+        border-spacing: 0;
+        margin: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+    }
+
+    .prose-content table :where(td, th) {
+        text-align: left !important;
     }
 
     .prose-content :where(td, th) {
-        @apply border border-line px-3 py-2 align-top;
+        @apply border-b border-line px-3.5 py-3 text-left align-top sm:px-4;
+        width: auto !important;
+        height: auto !important;
+        word-break: normal;
+        overflow-wrap: normal;
     }
 
-    .prose-content th {
-        @apply bg-surface-muted font-semibold;
+    .prose-content :where(td, th) + :where(td, th) {
+        @apply border-l border-line;
+    }
+
+    .prose-content tr:last-child > :where(td, th) {
+        @apply border-b-0;
+    }
+
+    .prose-content th,
+    .prose-content thead td,
+    .prose-content tbody tr:first-child > td:has(> strong:only-child) {
+        @apply bg-surface-muted font-semibold whitespace-nowrap text-fg;
+    }
+
+    .prose-content tbody tr:nth-child(even) > td {
+        @apply bg-surface-muted/40;
+    }
+
+    .prose-content tbody tr:hover > td {
+        @apply bg-primary-soft/50;
+    }
+
+    .prose-content :where(td, th).cell-no {
+        width: 1% !important;
+        @apply px-3 text-center whitespace-nowrap tabular-nums;
+        text-align: center !important;
+    }
+
+    .prose-content :where(td, th) p {
+        @apply my-0;
+    }
+
+    /* Tautan di sel tabel (mis. "Download") tampil sebagai tombol kecil. */
+    .prose-content td a {
+        @apply inline-flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap text-white no-underline transition-colors hover:bg-primary-hover;
+    }
+
+    .prose-content td a::before {
+        content: '';
+        @apply size-3.5 shrink-0 bg-current;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 15V3'/%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+
+    /* Tautan berkas di luar tabel juga diberi ikon unduh. */
+    .prose-content a:where([href$='.pdf' i], [href$='.doc' i], [href$='.docx' i], [href$='.xls' i], [href$='.xlsx' i], [href$='.zip' i], [download]):not(td a) {
+        @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 no-underline ring-1 ring-primary/30 ring-inset hover:bg-primary-soft;
     }
 
     .prose-content blockquote {
@@ -270,4 +335,19 @@
         scroll-behavior: auto !important;
         transition-duration: 0.01ms !important;
     }
+}
+
+/* Editor Jodit admin: area ketik memakai .prose-content (sama dengan website) + lebar baca yang sama (max-w-4xl). */
+.jodit-wysiwyg.prose-content {
+    padding: 1.25rem 1.5rem !important;
+    font-family: var(--font-sans);
+}
+.jodit-wysiwyg.prose-content > :first-child {
+    margin-top: 0;
+}
+.jodit-wysiwyg.prose-content table :where(td, th) {
+    min-width: 2.5rem;
+}
+.jodit-wysiwyg.prose-content td a::before {
+    display: none;
 }

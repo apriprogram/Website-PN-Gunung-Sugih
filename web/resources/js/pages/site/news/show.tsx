@@ -56,7 +56,7 @@ export default function NewsShow({ post, related }: Props) {
 
                 <aside className="flex flex-col gap-4" aria-label="Berita lainnya">
                     <RelatedList title="Berita terkait" posts={related} withImage />
-                    <Button href={listUrl} variant="secondary" icon={<ArrowLeft className="size-4" />} className="self-start">
+                    <Button href={listUrl} variant="primary" icon={<ArrowLeft className="size-4" />} className="self-start">
                         Semua berita
                     </Button>
                 </aside>

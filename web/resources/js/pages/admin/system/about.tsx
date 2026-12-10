@@ -5,7 +5,7 @@ import { PageHeader } from '@/components/admin/page-header';
 import { Card, CardBody, CardHeader } from '@/components/ui/card';
 import AdminLayout from '@/layouts/admin-layout';
 
-const DEVELOPER_WA = 'https://wa.me/6282181361433';
+const DEVELOPER_WA = 'https://wa.me/6285800000000';
 
 const STRUCTURE: { name: string; path: string; description: string }[] = [
     { name: 'Website publik', path: '/', description: 'Beranda, berita, pengumuman, halaman profil & layanan, galeri, video, jadwal sidang, FAQ, kontak, dan pencarian.' },

@@ -54,13 +54,17 @@ export function ContactPanels({ site }: { site: SiteShared }) {
             </Panel>
 
             <Panel icon={<Mail />} title="Email & PTSP Online">
-                <a href={`mailto:${site.contact.email}`} className="font-medium break-all text-fg hover:text-primary">
-                    {site.contact.email}
-                </a>
-                <p className="text-[13px]">Konsultasi layanan PTSP melalui asisten virtual WhatsApp.</p>
-                <a href={site.contact.whatsappUrl} target="_blank" rel="noopener noreferrer" className={cn(buttonClasses({ variant: 'primary', size: 'sm' }), 'mt-auto self-start')}>
-                    <MessageCircle className="size-4" aria-hidden /> WhatsApp PTSP
-                </a>
+                {site.contact.email && (
+                    <a href={`mailto:${site.contact.email}`} className="font-medium break-all text-fg hover:text-primary">
+                        {site.contact.email}
+                    </a>
+                )}
+                {site.contact.whatsappUrl && <p className="text-[13px]">Konsultasi layanan PTSP melalui asisten virtual WhatsApp.</p>}
+                {site.contact.whatsappUrl && (
+                    <a href={site.contact.whatsappUrl} target="_blank" rel="noopener noreferrer" className={cn(buttonClasses({ variant: 'primary', size: 'sm' }), 'mt-auto self-start')}>
+                        <MessageCircle className="size-4" aria-hidden /> WhatsApp PTSP
+                    </a>
+                )}
             </Panel>
 
             <Panel icon={<Clock />} title="Jam Layanan">

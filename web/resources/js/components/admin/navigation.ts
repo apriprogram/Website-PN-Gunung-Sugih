@@ -3,7 +3,9 @@ import {
     AppWindow,
     Building2,
     CircleHelp,
+    Clock,
     FileText,
+    FolderOpen,
     Images,
     Info,
     LayoutDashboard,
@@ -31,6 +33,8 @@ export interface NavItem {
     icon: LucideIcon;
     /** Keterangan singkat (dipakai sub-navigasi Site Setting). */
     description?: string;
+    /** Buka di tab baru sebagai tautan biasa (bukan navigasi Inertia). */
+    external?: boolean;
 }
 
 export interface NavGroup {
@@ -70,6 +74,7 @@ export const siteSettingNavigation: NavGroup[] = [
             { label: 'FAQ', route: 'admin.faqs.index', match: 'admin.faqs.*', icon: CircleHelp },
             { label: 'Layanan Kontak', route: 'admin.contact-services.index', match: 'admin.contact-services.*', icon: PhoneCall },
             { label: 'Zona Integritas', route: 'admin.integrity-zones.index', match: 'admin.integrity-zones.*', icon: ShieldCheck },
+            { label: 'Jam Pelayanan', route: 'admin.work-hours.edit', match: 'admin.work-hours.*', icon: Clock },
             { label: 'Media Sosial', route: 'admin.social-media.edit', match: 'admin.social-media.*', icon: Share2 },
         ],
     },
@@ -93,7 +98,10 @@ export const adminNavigation: NavGroup[] = [
     },
     {
         label: 'Website',
-        items: [{ label: 'Site Setting', route: 'admin.slides.index', match: siteSettingPatterns, icon: SlidersHorizontal }],
+        items: [
+            { label: 'Site Setting', route: 'admin.slides.index', match: siteSettingPatterns, icon: SlidersHorizontal },
+            { label: 'Media Drive', route: 'admin.media-drive', match: 'admin.media-drive', icon: FolderOpen, external: true },
+        ],
     },
     {
         label: 'Pengaturan',

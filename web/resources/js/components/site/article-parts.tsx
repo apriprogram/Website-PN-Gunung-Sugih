@@ -52,7 +52,7 @@ export function ShareButtons({ title, className }: { title: string; className?: 
                 type="button"
                 onClick={copy}
                 aria-label="Salin tautan"
-                className="flex h-10 items-center gap-1.5 rounded-full bg-surface-muted px-3.5 text-[13px] font-medium text-fg transition-colors hover:bg-line"
+                className="flex h-10 items-center gap-1.5 rounded-full bg-surface-muted px-3.5 text-[13px] font-medium text-fg transition-colors hover:bg-primary hover:text-white [&:hover_svg]:text-white"
             >
                 {copied ? <Check className="size-4 text-success" aria-hidden /> : <Link2 className="size-4" aria-hidden />}
                 {copied ? 'Tersalin' : 'Salin tautan'}
@@ -114,7 +114,7 @@ export function RelatedList({ title, posts, withImage = false }: { title: string
 
     return (
         <section className="card p-5" aria-label={title}>
-            <h2 className="mb-3 font-display text-[15px] font-semibold text-fg">{title}</h2>
+            <h2 className="mb-4 inline-flex rounded-full bg-primary px-4 py-1.5 font-display text-[14px] font-semibold text-white">{title}</h2>
             <ul className="-mx-2 flex flex-col">
                 {posts.map((post) => (
                     <li key={post.id}>
