@@ -292,10 +292,10 @@ function DesktopItem({ item, level, alignRight, isItemActive }: DesktopItemProps
               'text-white/90 hover:bg-white/12 hover:text-white group-focus-within/l0:bg-white/12',
           )
         : cn(
-              'relative flex min-h-10 w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-[13px] leading-snug transition-colors',
+              'relative flex min-h-10 w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-[13px] leading-snug transition-none',
               active
                   ? 'font-semibold text-primary before:absolute before:inset-y-2.5 before:left-1 before:w-0.5 before:rounded-full before:bg-primary'
-                  : 'text-fg hover:bg-surface-muted/70 hover:text-primary',
+                  : 'nav-sub-link text-fg',
           );
 
     return (
@@ -315,7 +315,7 @@ function DesktopItem({ item, level, alignRight, isItemActive }: DesktopItemProps
                     (topLevel ? (
                         <ChevronDown className="size-3.5 shrink-0 opacity-70 transition-transform duration-200 group-hover/l0:rotate-180 group-focus-within/l0:rotate-180 motion-reduce:transition-none" aria-hidden />
                     ) : (
-                        <ChevronRight className={cn('size-3.5 shrink-0 opacity-60', alignRight && 'rotate-180')} aria-hidden />
+                        <ChevronRight className={cn('nav-sub-chevron size-3.5 shrink-0 opacity-60', alignRight && 'rotate-180')} aria-hidden />
                     ))}
             </SmartLink>
 
