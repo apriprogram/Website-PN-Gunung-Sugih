@@ -246,7 +246,7 @@ export function HeroSlider({ slides, quickLinks, background }: Props) {
                                             data-hero-card
                                             tabIndex={-1}
                                             aria-hidden
-                                            className="relative block aspect-video cursor-pointer overflow-hidden rounded-[20px] sm:rounded-[24px] shadow-[0_30px_60px_-25px_rgb(0_0_0/.7)] max-sm:aspect-[16/10]"
+                                            className="relative block aspect-video cursor-pointer overflow-hidden rounded-[20px] sm:rounded-[24px] drop-shadow-[0_24px_22px_rgb(0_0_0/.55)] max-sm:aspect-[16/10]"
                                         >
                                             <img
                                                 src={slide.image || CARD_IMAGE}

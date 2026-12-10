@@ -921,3 +921,10 @@ html.a11y-stopAnimation .service-arc .service-clone {
 .nav-panel > li:focus-within > a .nav-sub-chevron {
     opacity: 1;
 }
+/* Perpindahan sorotan antar item: hanya latar & garis aksen yang memudar halus, teks tetap diam. */
+.nav-sub-link {
+    transition: background-color 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+    .nav-sub-link { transition: none !important; }
+}
