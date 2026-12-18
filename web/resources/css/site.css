@@ -928,3 +928,39 @@ html.a11y-stopAnimation .service-arc .service-clone {
 @media (prefers-reduced-motion: reduce) {
     .nav-sub-link { transition: none !important; }
 }
+
+/* HP (Android kelas menengah ke bawah): ringankan hero — filter berlapis & blur yang dianimasikan memaksa
+   repaint tiap frame. Tampilan tetap sama, hanya efek mahal yang disederhanakan. Desktop tidak berubah. */
+@media (max-width: 639px), (pointer: coarse) {
+    /* Garis emas berputar: satu glow saja (sebelumnya 4 drop-shadow di-render ulang tiap frame). */
+    .hero-orbit {
+        filter: drop-shadow(0 0 4px rgb(255 205 80 / 0.95));
+        will-change: stroke-dashoffset;
+    }
+    /* Animasi masuk tanpa blur: cukup opacity + geser (komposit GPU, tanpa repaint). */
+    .hero-section .hero-rise,
+    .hero-section .hero-settle,
+    .hero-section .hero-title-anim,
+    .hero-section .hero-word-inner,
+    .hero-section [data-active='false'] .hero-rise,
+    .hero-section [data-active='false'] .hero-settle {
+        filter: none !important;
+    }
+    @keyframes hero-title-in { from { opacity: 0; translate: 0 12px; } to { opacity: 1; translate: none; } }
+    @keyframes hero-rise { from { opacity: 0; translate: 0 12px; } to { opacity: 1; translate: none; } }
+    @keyframes hero-settle { from { opacity: 0; translate: 0 12px; } to { opacity: 1; translate: none; } }
+    @keyframes hero-word-in { from { opacity: 0; translate: 0 0.3em; } to { opacity: 1; translate: none; } }
+    /* Kilau judul (animasi background-clip:text = repaint teks tiap frame) dimatikan di HP. */
+    .hero-section [data-active='true'] .hero-word-inner {
+        animation: hero-word-in 700ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--w, 0) * 60ms + 100ms) both;
+    }
+    /* Kaca buram pada tombol panah dimatikan. */
+    .hero-section [class*='backdrop-blur'] {
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+    /* Kartu layanan berjalan: lapisan sendiri supaya geser marquee tidak memicu repaint. */
+    .hero-section .service-arc {
+        will-change: transform;
+    }
+}

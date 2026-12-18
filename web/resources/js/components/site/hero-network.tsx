@@ -15,7 +15,8 @@ export function HeroNetwork() {
         const ctx = canvas?.getContext('2d');
         if (!canvas || !ctx) return;
 
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        // HP: resolusi canvas dibatasi agar tiap frame jauh lebih ringan (garis tipis tetap tajam).
+        const dpr = Math.min(window.devicePixelRatio || 1, window.matchMedia('(pointer: coarse)').matches ? 1.25 : 2);
         let w = 0;
         let h = 0;
         let particles: Particle[] = [];
