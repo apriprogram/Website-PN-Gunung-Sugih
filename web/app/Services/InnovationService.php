@@ -23,7 +23,7 @@ final class InnovationService
 
     private const IMAGE_FOLDER = 'galeri';
 
-    private const CACHE_KEY = 'site:innovations';
+    private const CACHE_KEY = 'site:innovations:v2'; // v2: URL kini lewat ContentHtml::rewriteUrl (cache lama dilewati)
 
     public function __construct(private readonly MediaStorage $media) {}
 

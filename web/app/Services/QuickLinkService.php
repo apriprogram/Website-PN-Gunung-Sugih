@@ -21,7 +21,7 @@ final class QuickLinkService
 {
     public const ALBUM_POSITION = 'aplikasi_layanan';
 
-    private const CACHE_KEY = 'site:quick-links';
+    private const CACHE_KEY = 'site:quick-links:v2'; // v2: URL kini lewat ContentHtml::rewriteUrl (cache lama dilewati)
 
     public const DEFAULT_ICON = 'fa-solid fa-circle-check';
 

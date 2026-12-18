@@ -16,7 +16,7 @@ export function HeroNetwork() {
         if (!canvas || !ctx) return;
 
         // HP: resolusi canvas dibatasi agar tiap frame jauh lebih ringan (garis tipis tetap tajam).
-        const dpr = Math.min(window.devicePixelRatio || 1, window.matchMedia('(pointer: coarse)').matches ? 1.25 : 2);
+        const dpr = Math.min(window.devicePixelRatio || 1, window.matchMedia('(pointer: coarse)').matches ? 1.25 : 1.5);
         let w = 0;
         let h = 0;
         let particles: Particle[] = [];

@@ -964,3 +964,27 @@ html.a11y-stopAnimation .service-arc .service-clone {
         will-change: transform;
     }
 }
+
+/* Desktop juga diringankan: glow garis emas 2 lapis (bukan 4), animasi masuk tanpa blur, panah tanpa kaca buram.
+   Tampilan nyaris sama, tetapi repaint tiap frame jauh lebih murah. */
+@media (min-width: 640px) and (pointer: fine) {
+    .hero-orbit {
+        filter: drop-shadow(0 0 3px rgb(255 230 140 / 1)) drop-shadow(0 0 12px rgb(255 190 60 / 0.85));
+        will-change: stroke-dashoffset;
+    }
+    .hero-section .hero-rise,
+    .hero-section .hero-settle,
+    .hero-section .hero-word-inner,
+    .hero-section [data-active='false'] .hero-rise,
+    .hero-section [data-active='false'] .hero-settle {
+        filter: none !important;
+    }
+    @keyframes hero-title-in { from { opacity: 0; translate: 0 16px; } to { opacity: 1; translate: none; } }
+    @keyframes hero-rise { from { opacity: 0; translate: 0 16px; } to { opacity: 1; translate: none; } }
+    @keyframes hero-settle { from { opacity: 0; translate: 0 16px; } to { opacity: 1; translate: none; } }
+    @keyframes hero-word-in { from { opacity: 0; translate: 0 0.3em; } to { opacity: 1; translate: none; } }
+    .hero-section [class*='backdrop-blur'] {
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+}

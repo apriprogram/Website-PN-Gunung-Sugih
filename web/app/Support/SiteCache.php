@@ -36,8 +36,8 @@ final class SiteCache
         'site:social',
         'site:schedule',
         'site:sitemap',
-        'site:innovations',
-        'site:quick-links',
+        'site:innovations:v2',
+        'site:quick-links:v2',
         'admin-dashboard:counts',
     ];
 
