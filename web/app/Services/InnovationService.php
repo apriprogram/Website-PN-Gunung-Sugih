@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Support\ContentHtml;
 use App\Models\Album;
 use App\Models\GalleryItem;
 use App\Support\SiteCache;
@@ -125,7 +126,7 @@ final class InnovationService
             return $items->map(static fn (GalleryItem $item): array => [
                 'label' => (string) $item->title,
                 'description' => $item->description ?: null,
-                'url' => (string) $item->link,
+                'url' => ContentHtml::rewriteUrl((string) $item->link),
                 'image' => $item->image ? $item->imageUrl() : null,
             ])->values()->all();
         });

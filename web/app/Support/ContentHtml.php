@@ -57,6 +57,11 @@ final class ContentHtml
                 return $rest;
             }
 
+            // Alamat SIPP lama "www.sipp." tidak ada di DNS; arahkan ke host SIPP yang benar (https).
+            if ($host === 'www.sipp.pn-gunungsugih.go.id') {
+                return 'https://sipp.pn-gunungsugih.go.id'.$rest;
+            }
+
             return $url;
         }
 

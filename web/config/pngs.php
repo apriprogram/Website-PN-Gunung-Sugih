@@ -46,7 +46,7 @@ return [
 
     'sipp' => [
         'base_url' => 'https://sipp.pn-gunungsugih.go.id',
-        'case_list' => 'http://www.sipp.pn-gunungsugih.go.id/list_perkara',
+        'case_list' => 'https://sipp.pn-gunungsugih.go.id/list_perkara',
         'hearing_schedule' => 'https://sipp.pn-gunungsugih.go.id/list_jadwal_sidang',
     ],
 
@@ -55,7 +55,7 @@ return [
         ['label' => 'e-Court', 'url' => 'https://ecourt.mahkamahagung.go.id/', 'icon' => 'fa-solid fa-scale-balanced'],
         ['label' => 'e-Berpadu', 'url' => 'https://eberpadu.mahkamahagung.go.id/', 'icon' => 'fa-solid fa-gavel'],
         ['label' => 'e-Raterang', 'url' => 'https://eraterang.badilum.mahkamahagung.go.id/', 'icon' => 'fa-solid fa-file-signature'],
-        ['label' => 'SIPP', 'url' => 'http://www.sipp.pn-gunungsugih.go.id/list_perkara', 'icon' => 'fa-solid fa-folder-open'],
+        ['label' => 'SIPP', 'url' => 'https://sipp.pn-gunungsugih.go.id/list_perkara', 'icon' => 'fa-solid fa-folder-open'],
         ['label' => 'Direktori Putusan', 'url' => 'https://putusan3.mahkamahagung.go.id/pengadilan/profil/pengadilan/pn-gunung-sugih.html', 'icon' => 'fa-solid fa-book'],
         ['label' => 'SISUPER', 'url' => 'http://esurvey.badilum.mahkamahagung.go.id/index.php/pengadilan/663030', 'icon' => 'fa-solid fa-square-poll-vertical'],
         ['label' => 'JDIH', 'url' => 'https://jdih.pn-gunungsugih.go.id/', 'icon' => 'fa-solid fa-landmark'],

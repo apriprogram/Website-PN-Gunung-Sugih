@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Support\ContentHtml;
 use App\Models\Album;
 use App\Models\GalleryItem;
 use App\Support\SiteCache;
@@ -111,7 +112,7 @@ final class QuickLinkService
 
             return $items->map(static fn (GalleryItem $item): array => [
                 'label' => (string) $item->title,
-                'url' => (string) $item->link,
+                'url' => ContentHtml::rewriteUrl((string) $item->link),
                 'icon' => $item->description ?: self::DEFAULT_ICON,
             ])->values()->all();
         });
