@@ -54,7 +54,8 @@ export function RichTextEditor({ value, onChange, placeholder = 'Tulis konten…
             toolbarStickyOffset: 64,
             // Mode kode: HTML dirapikan otomatis, baris panjang dibungkus, tema terang.
             beautifyHTML: true,
-            sourceEditorNativeOptions: { theme: 'ace/theme/chrome', wrap: true, showPrintMargin: false, showGutter: true, fontSize: 13, highlightActiveLine: true },
+            // fontSize 12 = CSS Jodit (.jodit-source * { font-size: 12px }); bila beda, posisi kursor/hapus di mode kode meleset.
+            sourceEditorNativeOptions: { theme: 'ace/theme/chrome', wrap: true, showPrintMargin: false, showGutter: true, fontSize: 12, highlightActiveLine: true },
             askBeforePasteHTML: false,
             askBeforePasteFromWord: false,
             defaultActionOnPaste: 'insert_clear_html' as const,
