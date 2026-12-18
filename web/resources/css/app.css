@@ -257,6 +257,8 @@
         border-collapse: separate;
         border-spacing: 0;
         margin: 0 !important;
+    }
+    .prose-content:not(.jodit-wysiwyg) table {
         width: 100% !important;
         height: auto !important;
     }
@@ -267,8 +269,17 @@
 
     .prose-content :where(td, th) {
         @apply border-b border-line px-3.5 py-3 text-left align-top sm:px-4;
+    }
+
+    /* Lebar/tinggi inline konten lama diabaikan di website, KECUALI lebar kolom persen hasil tarik di editor
+       (Jodit menulis style="width: xx%"). Di editor sendiri tidak diabaikan supaya kolom bisa diseret. */
+    .prose-content:not(.jodit-wysiwyg) :where(td, th):not([style*='%']) {
         width: auto !important;
+    }
+    .prose-content:not(.jodit-wysiwyg) :where(td, th, tr) {
         height: auto !important;
+    }
+    .prose-content :where(td, th) {
         word-break: normal;
         overflow-wrap: normal;
     }
