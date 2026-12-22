@@ -988,3 +988,59 @@ html.a11y-stopAnimation .service-arc .service-clone {
         backdrop-filter: none !important;
     }
 }
+
+/* Profil Role Model / Agen Perubahan: daftar riwayat (jabatan/pendidikan) tampil sebagai timeline. */
+.profile-timeline > p {
+    margin: 1.25rem 0 0.5rem;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+}
+.profile-timeline > p:first-child { margin-top: 0; }
+.profile-timeline > p strong { font-weight: 600; }
+.profile-timeline ul {
+    position: relative;
+    margin: 0 !important;
+    padding: 0 0 0 1.5rem !important;
+    list-style: none !important;
+}
+.profile-timeline ul::before {
+    content: '';
+    position: absolute;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    left: 0.4rem;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--color-line);
+}
+.profile-timeline li {
+    position: relative;
+    margin: 0 !important;
+    padding: 0 0 1rem !important;
+    color: var(--color-muted);
+    font-size: 13px;
+    line-height: 1.55;
+}
+.profile-timeline li:last-child { padding-bottom: 0 !important; }
+.profile-timeline li::marker { content: none; }
+.profile-timeline li::before {
+    content: '';
+    position: absolute;
+    top: 0.4rem;
+    left: -1.5rem;
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 9999px;
+    background: var(--color-surface);
+    box-shadow: inset 0 0 0 2px var(--color-primary);
+}
+.profile-timeline li:first-child::before { background: var(--color-primary); box-shadow: 0 0 0 4px var(--color-primary-soft); }
+.profile-timeline li strong {
+    color: var(--color-fg);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+}
