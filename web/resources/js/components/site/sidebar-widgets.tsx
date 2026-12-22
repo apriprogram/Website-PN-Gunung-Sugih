@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { ArrowRight, BarChart3, ChevronLeft, ChevronRight, Clock, ExternalLink, Globe, Search } from 'lucide-react';
+import { ArrowRight, BarChart3, CalendarRange, ChartColumn, ChartLine, ChevronLeft, ChevronRight, ClipboardCheck, Clock, ExternalLink, Globe, Search } from 'lucide-react';
 import type { FormEvent, ReactNode } from 'react';
 import { useEffect, useId, useState } from 'react';
 
@@ -440,12 +440,15 @@ function ServiceIndexStats({ data }: { data: ServiceIndexData }) {
                 </div>
             )}
             <div className="rounded-2xl bg-primary-soft/60 p-4">
-                <p className="text-[11px] font-semibold tracking-wide text-primary uppercase">{type.label}</p>
+                <p className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-primary uppercase">
+                    <ChartColumn className="size-3.5" aria-hidden /> {type.label}
+                </p>
                 <div className="mt-1 flex items-baseline gap-2 tabular-nums">
                     <span className="font-display text-3xl font-semibold text-fg">{formatScore(latest.score)}</span>
                     <span className="text-[13px] text-muted">/ {formatPercent(latest.percent)}</span>
                 </div>
                 <p className="mt-0.5 text-[12px] text-muted">
+                    <CalendarRange className="mr-1 inline size-3 align-[-2px]" aria-hidden />
                     {quarterLabel(latest.quarter)} {latest.year}
                     {latest.respondents !== null && ` · ${latest.respondents} responden`}
                 </p>
@@ -457,11 +460,11 @@ function ServiceIndexStats({ data }: { data: ServiceIndexData }) {
             </div>
             <div className="mt-3 flex gap-2">
                 <SmartLink href="/indeks-pelayanan-publik" className="inline-flex h-9 flex-1 items-center justify-center gap-1 rounded-full bg-primary text-[12px] font-semibold text-white transition-colors hover:bg-primary/90">
-                    Lihat grafik lengkap
+                    <ChartLine className="size-3.5" aria-hidden /> Lihat grafik lengkap
                 </SmartLink>
                 {type.surveyUrl && (
-                    <SmartLink href={type.surveyUrl} newTab className="inline-flex h-9 items-center justify-center rounded-full px-4 text-[12px] font-semibold text-fg ring-1 ring-line ring-inset transition-colors hover:text-primary">
-                        Isi survei
+                    <SmartLink href={type.surveyUrl} newTab className="inline-flex h-9 items-center justify-center gap-1 rounded-full px-4 text-[12px] font-semibold text-fg ring-1 ring-line ring-inset transition-colors hover:text-primary">
+                        <ClipboardCheck className="size-3.5" aria-hidden /> Isi survei
                     </SmartLink>
                 )}
             </div>

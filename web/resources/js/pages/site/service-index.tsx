@@ -1,4 +1,4 @@
-import { ArrowUpRight, ChartColumn, ClipboardCheck, FileText, Users } from 'lucide-react';
+import { ArrowUpRight, BadgeCheck, CalendarRange, ChartColumn, ChartLine, ChevronDown, ClipboardCheck, Download, FileText, Gauge, Info, ListChecks, ShieldCheck, Smile, Table2, Users, type LucideIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
 import { PageHero } from '@/components/site/page-hero';
@@ -11,7 +11,26 @@ import { formatPercent, formatScore, GRADE_TONE, quarterLabel, type IndexType, t
 const TITLE = 'Indeks Pelayanan Publik';
 const DESCRIPTION = 'Hasil survei kepuasan masyarakat, persepsi anti korupsi, dan persepsi kualitas pelayanan Pengadilan Negeri Gunung Sugih per triwulan.';
 
-/** Selisih terhadap triwulan sebelumnya (poin persen). */
+const TYPE_ICON: Record<IndexType, LucideIcon> = { ikm: Smile, ipak: ShieldCheck, spkp: BadgeCheck };
+
+/** Judul kartu: ikon dalam kotak lembut + judul + keterangan opsional. */
+function CardTitle({ icon: Icon, title, hint, children }: { icon: LucideIcon; title: string; hint?: string; children?: React.ReactNode }) {
+    return (
+        <div className="mb-4 flex items-start justify-between gap-3">
+            <div className="flex items-start gap-3">
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
+                    <Icon className="size-[18px]" aria-hidden />
+                </span>
+                <div>
+                    <h2 className="font-display text-[15px] leading-tight font-semibold text-fg">{title}</h2>
+                    {hint && <p className="mt-0.5 text-[12px] leading-snug text-muted">{hint}</p>}
+                </div>
+            </div>
+            {children}
+        </div>
+    );
+}
+
 export default function ServiceIndexPage({ types, elements, hasData }: ServiceIndexData) {
     const firstWithData = types.find((t) => t.latest)?.key ?? 'ikm';
     const [active, setActive] = useState<IndexType>(firstWithData);
@@ -46,6 +65,7 @@ export default function ServiceIndexPage({ types, elements, hasData }: ServiceIn
 
 function SummaryTab({ type, selected, onSelect }: { type: SiteIndexType; selected: boolean; onSelect: () => void }) {
     const latest = type.latest;
+    const Icon = TYPE_ICON[type.key];
     return (
         <button
             type="button"
@@ -53,11 +73,17 @@ function SummaryTab({ type, selected, onSelect }: { type: SiteIndexType; selecte
             aria-selected={selected}
             onClick={onSelect}
             className={cn(
-                'card flex flex-col items-start gap-2 p-4 text-left transition-[box-shadow,background-color] sm:p-5',
+                'card relative flex flex-col items-start gap-2 overflow-hidden p-4 text-left transition-[box-shadow,background-color] sm:p-5',
                 selected ? 'bg-primary text-white ring-2 ring-primary' : 'hover:ring-2 hover:ring-primary/30',
             )}
         >
-            <span className={cn('text-[11px] font-semibold tracking-wide uppercase', selected ? 'text-white/75' : 'text-primary')}>{type.short}</span>
+            <span className="flex w-full items-center justify-between">
+                <span className={cn('grid size-9 place-items-center rounded-xl', selected ? 'bg-white/15 text-gold' : 'bg-primary-soft text-primary')}>
+                    <Icon className="size-[18px]" aria-hidden />
+                </span>
+                <span className={cn('rounded-full px-2 py-0.5 text-[11px] font-semibold tracking-wide', selected ? 'bg-white/15 text-white' : 'bg-surface-muted text-primary')}>{type.short}</span>
+            </span>
+            <Icon className={cn('pointer-events-none absolute -right-4 -bottom-4 size-24', selected ? 'text-white/[0.07]' : 'text-primary/[0.04]')} aria-hidden />
             <span className={cn('text-[13px] leading-snug font-semibold', selected ? 'text-white' : 'text-fg')}>{type.label}</span>
             {latest ? (
                 <span className="flex items-baseline gap-2 tabular-nums">
@@ -95,8 +121,8 @@ function IndexDetail({ type, elements }: { type: SiteIndexType; elements: string
             <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]">
                 {/* Nilai terbaru */}
                 <div className="card flex flex-col items-center p-5 text-center sm:p-6">
-                    <p className="text-[12px] font-semibold tracking-wide text-muted uppercase">
-                        Nilai {type.short} {quarterLabel(latest.quarter)} {latest.year}
+                    <p className="inline-flex items-center gap-1.5 rounded-full bg-surface-muted px-3 py-1 text-[12px] font-semibold text-muted">
+                        <Gauge className="size-3.5 text-primary" aria-hidden /> Nilai {type.short} {quarterLabel(latest.quarter)} {latest.year}
                     </p>
                     <div className="relative mt-2 w-full max-w-[15rem]">
                         <ScoreGauge percent={latest.percent} />
@@ -111,10 +137,8 @@ function IndexDetail({ type, elements }: { type: SiteIndexType; elements: string
 
                 {/* Responden */}
                 <div className="card flex flex-col p-5 sm:p-6">
-                    <h2 className="flex items-center gap-2 font-display text-[15px] font-semibold text-fg">
-                        <Users className="size-4 text-primary" aria-hidden /> Responden
-                    </h2>
-                    <p className="mt-3 font-display text-4xl font-semibold text-fg tabular-nums">{latest.respondents ?? '–'}</p>
+                    <CardTitle icon={Users} title="Responden" hint="Jumlah pengisi survei" />
+                    <p className="font-display text-4xl font-semibold text-fg tabular-nums">{latest.respondents ?? '–'}</p>
                     <p className="text-[13px] text-muted">
                         orang pada {quarterLabel(latest.quarter)} {latest.year}
                     </p>
@@ -124,7 +148,7 @@ function IndexDetail({ type, elements }: { type: SiteIndexType; elements: string
                 {/* Ajakan survei */}
                 <div className="card flex flex-col justify-between gap-4 bg-ink p-5 text-white sm:p-6">
                     <div>
-                        <ClipboardCheck className="size-6 text-gold" aria-hidden />
+                        <span className="grid size-11 place-items-center rounded-2xl bg-white/10"><ClipboardCheck className="size-6 text-gold" aria-hidden /></span>
                         <h2 className="mt-3 font-display text-lg leading-snug font-semibold">Bantu kami meningkatkan pelayanan</h2>
                         <p className="mt-1.5 text-[13px] text-white/70">{type.description} Penilaian Anda bersifat anonim.</p>
                     </div>
@@ -140,13 +164,11 @@ function IndexDetail({ type, elements }: { type: SiteIndexType; elements: string
 
             <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
                 <div className="card p-5 sm:p-6">
-                    <h2 className="font-display text-[15px] font-semibold text-fg">Tren nilai {type.short} (%)</h2>
-                    <p className="mb-3 text-[12px] text-muted">Per triwulan, sentuh titik untuk melihat nilainya.</p>
+                    <CardTitle icon={ChartLine} title={`Tren nilai ${type.short} (%)`} hint="Per triwulan, sentuh titik untuk melihat nilainya." />
                     <TrendChart entries={type.entries} />
                 </div>
                 <div className="card p-5 sm:p-6">
-                    <div className="mb-4 flex items-center justify-between gap-3">
-                        <h2 className="font-display text-[15px] font-semibold text-fg">Per triwulan</h2>
+                    <CardTitle icon={CalendarRange} title="Per triwulan" hint={`Nilai TW I–IV ${year}`}>
                         {years.length > 1 && (
                             <select
                                 aria-label="Pilih tahun"
@@ -161,17 +183,18 @@ function IndexDetail({ type, elements }: { type: SiteIndexType; elements: string
                                 ))}
                             </select>
                         )}
-                    </div>
+                    </CardTitle>
                     <QuarterBars key={year} entries={type.entries} year={year} />
                 </div>
             </div>
 
             {hasElements && (
                 <div className="card p-5 sm:p-6">
-                    <h2 className="font-display text-[15px] font-semibold text-fg">Nilai 9 unsur pelayanan</h2>
-                    <p className="mb-5 text-[12px] text-muted">
-                        {quarterLabel(latest.quarter)} {latest.year}, skala 1–4 (PermenPAN-RB No. 14 Tahun 2017). Warna emas menandai unsur dengan nilai terendah sebagai prioritas perbaikan.
-                    </p>
+                    <CardTitle
+                        icon={ListChecks}
+                        title="Nilai 9 unsur pelayanan"
+                        hint={`${quarterLabel(latest.quarter)} ${latest.year}, skala 1–4 (PermenPAN-RB No. 14 Tahun 2017). Warna emas menandai unsur terendah sebagai prioritas perbaikan.`}
+                    />
                     <ElementBars labels={elements} values={latest.elements} />
                 </div>
             )}
@@ -180,12 +203,12 @@ function IndexDetail({ type, elements }: { type: SiteIndexType; elements: string
 
             {documents.length > 0 && (
                 <div className="card p-5 sm:p-6">
-                    <h2 className="mb-3 font-display text-[15px] font-semibold text-fg">Laporan & tindak lanjut</h2>
+                    <CardTitle icon={FileText} title="Laporan & tindak lanjut" hint="Dokumen hasil survei dan rencana perbaikan per triwulan" />
                     <ul className="divide-y divide-line">
                         {documents.map((entry) => (
                             <li key={`${entry.year}-${entry.quarter}`} className="flex flex-wrap items-center justify-between gap-3 py-3">
                                 <span className="flex items-center gap-2.5 text-[13px] font-semibold text-fg">
-                                    <FileText className="size-4 text-primary" aria-hidden />
+                                    <span className="grid size-8 place-items-center rounded-lg bg-surface-muted"><FileText className="size-4 text-primary" aria-hidden /></span>
                                     Laporan {type.short} {quarterLabel(entry.quarter)} {entry.year}
                                 </span>
                                 <span className="flex flex-wrap gap-2">
@@ -204,7 +227,7 @@ function IndexDetail({ type, elements }: { type: SiteIndexType; elements: string
 function DocLink({ href, children }: { href: string; children: string }) {
     return (
         <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex h-8 items-center gap-1 rounded-full px-3 text-[12px] font-semibold text-primary ring-1 ring-line ring-inset transition-colors hover:bg-primary-soft">
-            {children} <ArrowUpRight className="size-3.5" aria-hidden />
+            <Download className="size-3.5" aria-hidden /> {children}
         </a>
     );
 }
@@ -213,8 +236,10 @@ function DocLink({ href, children }: { href: string; children: string }) {
 function RecapTable({ type, years }: { type: SiteIndexType; years: number[] }) {
     return (
         <div className="card overflow-hidden p-0">
-            <h2 className="px-5 pt-5 font-display text-[15px] font-semibold text-fg sm:px-6">Rekapitulasi {type.short}</h2>
-            <div className="mt-3 overflow-x-auto">
+            <div className="px-5 pt-5 sm:px-6">
+                <CardTitle icon={Table2} title={`Rekapitulasi ${type.short}`} hint="Nilai dan kategori mutu per tahun dan triwulan" />
+            </div>
+            <div className="overflow-x-auto">
                 <table className="w-full min-w-[560px] text-left text-[13px]">
                     <thead className="bg-surface-muted text-xs text-muted">
                         <tr>
@@ -265,8 +290,12 @@ function CategoryLegend() {
     ];
     return (
         <details className="card group p-5 sm:p-6">
-            <summary className="cursor-pointer list-none font-display text-[15px] font-semibold text-fg">
-                Cara membaca nilai <span className="text-[12px] font-normal text-muted">(kategori mutu)</span>
+            <summary className="flex cursor-pointer list-none items-center gap-3 font-display text-[15px] font-semibold text-fg">
+                <span className="grid size-9 place-items-center rounded-xl bg-primary-soft text-primary"><Info className="size-[18px]" aria-hidden /></span>
+                <span className="flex-1">
+                    Cara membaca nilai <span className="text-[12px] font-normal text-muted">(kategori mutu)</span>
+                </span>
+                <ChevronDown className="size-4 text-muted transition-transform group-open:rotate-180" aria-hidden />
             </summary>
             <div className="mt-4 overflow-x-auto">
                 <table className="w-full min-w-[480px] text-left text-[13px]">
