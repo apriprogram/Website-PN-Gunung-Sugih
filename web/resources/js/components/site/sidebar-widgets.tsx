@@ -5,6 +5,8 @@ import { useEffect, useId, useState } from 'react';
 
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/cn';
+import { formatPercent, formatScore, quarterLabel, type ServiceIndexData } from '@/lib/service-index';
+import { GradeBadge, QuarterBars, TrendBadge } from '@/components/site/service-index-charts';
 import { formatNumber } from '@/lib/format';
 
 import { CoverImage } from './cover-image';
@@ -286,7 +288,7 @@ export function AlbumWidget({ album }: { album: AlbumWithPhotos }) {
 }
 
 /** "Indeks Pelayanan Publik": tautan survei & laporan indeks + album hasil survei (bila ada). */
-export function ServiceIndexWidget({ links, album }: { links: { label: string; url: string; external: boolean }[]; album: AlbumWithPhotos | null }) {
+export function ServiceIndexWidget({ links, album, data }: { links: { label: string; url: string; external: boolean }[]; album: AlbumWithPhotos | null; data?: ServiceIndexData }) {
     const [viewer, setViewer] = useState<number | null>(null);
     const [photoIndex, setPhotoIndex] = useState(0);
     const total = album?.items.length ?? 0;
@@ -296,7 +298,8 @@ export function ServiceIndexWidget({ links, album }: { links: { label: string; u
 
     return (
         <Widget title="Indeks Pelayanan Publik" caption={total > 1 ? `${photoIndex + 1}/${total}` : undefined} icon={<BarChart3 />}>
-            {!cover && <CoverImage src={null} alt="Belum ada data Indeks Pelayanan Publik" className="mb-3 aspect-[4/5] w-full rounded-2xl" />}
+            {data?.hasData && <ServiceIndexStats data={data} />}
+            {!cover && !data?.hasData && <CoverImage src={null} alt="Belum ada data Indeks Pelayanan Publik" className="mb-3 aspect-[4/5] w-full rounded-2xl" />}
             {album && cover && (
                 <>
                     <button type="button" onClick={() => setViewer(photoIndex)} className="group relative block w-full overflow-hidden rounded-2xl bg-surface-muted" aria-label={`Perbesar foto ${cover.title ?? album.name}`}>
@@ -408,4 +411,60 @@ function useAutoAdvance(total: number, paused: boolean, setIndex: (update: (inde
         const timer = window.setInterval(() => setIndex((index) => (index + 1) % total), 5000);
         return () => window.clearInterval(timer);
     }, [total, paused, setIndex]);
+}
+
+/** Ringkasan grafik IKM/IPAK/SPKP di widget: tab jenis, nilai terbaru + tren, batang TW I–IV tahun berjalan. */
+function ServiceIndexStats({ data }: { data: ServiceIndexData }) {
+    const available = data.types.filter((t) => t.latest);
+    const [active, setActive] = useState(available[0]?.key);
+    const type = available.find((t) => t.key === active) ?? available[0];
+    if (!type?.latest) return null;
+    const latest = type.latest;
+
+    return (
+        <div className="mb-4">
+            {available.length > 1 && (
+                <div className="mb-3 flex gap-1 rounded-full bg-surface-muted p-1" role="tablist" aria-label="Jenis indeks">
+                    {available.map((t) => (
+                        <button
+                            key={t.key}
+                            type="button"
+                            role="tab"
+                            aria-selected={t.key === type.key}
+                            onClick={() => setActive(t.key)}
+                            className={cn('h-7 flex-1 rounded-full text-[12px] font-semibold transition-colors', t.key === type.key ? 'bg-surface text-primary shadow-sm' : 'text-muted hover:text-fg')}
+                        >
+                            {t.short}
+                        </button>
+                    ))}
+                </div>
+            )}
+            <div className="rounded-2xl bg-primary-soft/60 p-4">
+                <p className="text-[11px] font-semibold tracking-wide text-primary uppercase">{type.label}</p>
+                <div className="mt-1 flex items-baseline gap-2 tabular-nums">
+                    <span className="font-display text-3xl font-semibold text-fg">{formatScore(latest.score)}</span>
+                    <span className="text-[13px] text-muted">/ {formatPercent(latest.percent)}</span>
+                </div>
+                <p className="mt-0.5 text-[12px] text-muted">
+                    {quarterLabel(latest.quarter)} {latest.year}
+                    {latest.respondents !== null && ` · ${latest.respondents} responden`}
+                </p>
+                <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <GradeBadge entry={latest} />
+                    <TrendBadge latest={latest} previous={type.previous} className="text-[11px]" />
+                </div>
+                <QuarterBars entries={type.entries} year={latest.year} compact className="mt-4" />
+            </div>
+            <div className="mt-3 flex gap-2">
+                <SmartLink href="/indeks-pelayanan-publik" className="inline-flex h-9 flex-1 items-center justify-center gap-1 rounded-full bg-primary text-[12px] font-semibold text-white transition-colors hover:bg-primary/90">
+                    Lihat grafik lengkap
+                </SmartLink>
+                {type.surveyUrl && (
+                    <SmartLink href={type.surveyUrl} newTab className="inline-flex h-9 items-center justify-center rounded-full px-4 text-[12px] font-semibold text-fg ring-1 ring-line ring-inset transition-colors hover:text-primary">
+                        Isi survei
+                    </SmartLink>
+                )}
+            </div>
+        </div>
+    );
 }

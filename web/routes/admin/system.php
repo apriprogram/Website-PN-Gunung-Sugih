@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\System\NavigationMenuController;
 use App\Http\Controllers\Admin\System\ProfileController;
 use App\Http\Controllers\Admin\System\SocialMediaController;
 use App\Http\Controllers\Admin\System\UserController;
+use App\Http\Controllers\Admin\System\ServiceIndexController;
 use App\Http\Controllers\Admin\System\WorkHoursController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,6 +28,8 @@ Route::get('social-media', [SocialMediaController::class, 'edit'])->name('social
 Route::put('social-media', [SocialMediaController::class, 'update'])->name('social-media.update');
 Route::get('work-hours', [WorkHoursController::class, 'edit'])->name('work-hours.edit');
 Route::put('work-hours', [WorkHoursController::class, 'update'])->name('work-hours.update');
+Route::get('service-index', [ServiceIndexController::class, 'edit'])->name('service-index.edit');
+Route::put('service-index', [ServiceIndexController::class, 'update'])->name('service-index.update');
 
 // Halaman "Tentang": struktur website, fitur, dan developer (statis).
 Route::inertia('about', 'admin/system/about')->name('about');

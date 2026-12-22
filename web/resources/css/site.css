@@ -1057,3 +1057,15 @@ html.a11y-stopAnimation .service-arc .service-clone {
     .lightbox-photo { animation: none; }
 }
 html.a11y-stopAnimation .lightbox-photo { animation: none; }
+
+/* Grafik Indeks Pelayanan Publik: batang tumbuh, garis tren tergambar, meter terisi saat tampil. */
+.sic-bar { animation: sic-grow-y 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; transform-origin: bottom; }
+.sic-bar-x { animation: sic-grow-x 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; transform-origin: left; }
+.sic-gauge { animation: sic-gauge 1s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes sic-grow-y { from { transform: scaleY(0); } }
+@keyframes sic-grow-x { from { transform: scaleX(0); } }
+@keyframes sic-gauge { from { stroke-dasharray: 0 var(--sic-len); } }
+@media (prefers-reduced-motion: reduce) {
+    .sic-bar, .sic-bar-x, .sic-gauge { animation: none; }
+}
+html.a11y-stopAnimation :is(.sic-bar, .sic-bar-x, .sic-gauge) { animation: none; }

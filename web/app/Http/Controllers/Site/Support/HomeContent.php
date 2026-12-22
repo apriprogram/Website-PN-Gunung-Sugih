@@ -20,6 +20,7 @@ use App\Models\Slide;
 use App\Models\Video;
 use App\Support\ContentHtml;
 use App\Support\MediaUrl;
+use App\Support\ServiceIndex;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -51,6 +52,8 @@ final class HomeContent
             'announcementTabs' => $this->announcementTabs(),
             'maklumat' => $this->maklumat(),
             'serviceIndex' => $this->serviceIndex(),
+            // Ringkasan nilai IKM/IPAK/SPKP (Site Setting › Indeks Pelayanan Publik) untuk grafik widget.
+            'serviceIndexData' => ServiceIndex::forSite(),
             'featuredAlbums' => $this->albumsAt([AlbumPosition::Home->value]),
             'sidebarAlbums' => $this->albumsAt([AlbumPosition::Sidebar->value, AlbumPosition::Survey->value]),
             'popup' => $this->albumsAt([AlbumPosition::Popup->value], 1)[0] ?? null,

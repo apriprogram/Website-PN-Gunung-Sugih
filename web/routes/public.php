@@ -18,6 +18,7 @@ use App\Http\Controllers\Site\LegacyImageController;
 use App\Http\Controllers\Site\NewsController;
 use App\Http\Controllers\Site\PageController;
 use App\Http\Controllers\Site\ScheduleController;
+use App\Http\Controllers\Site\ServiceIndexController;
 use App\Http\Controllers\Site\SearchController;
 use App\Http\Controllers\Site\SitemapController;
 use App\Http\Controllers\Site\VideoController;
@@ -45,6 +46,8 @@ Route::middleware(ShareSiteData::class)->group(function (): void {
         Route::get('tentang-pengadilan/pegawai/kategori/{category}', [EmployeeController::class, 'category'])->whereNumber('category')->name('employees.category');
         Route::get('tentang-pengadilan/profil-role-model', [EmployeeController::class, 'roleModels'])->name('employees.role-models');
         Route::get('tentang-pengadilan/profil-agen-perubahan', [EmployeeController::class, 'changeAgents'])->name('employees.change-agents');
+
+        Route::get('indeks-pelayanan-publik', ServiceIndexController::class)->name('service-index');
 
         Route::get('galeri', [GalleryController::class, 'index'])->name('gallery.index');
         Route::get('galeri/{album}/{slug?}', [GalleryController::class, 'show'])->whereNumber('album')->name('gallery.show');

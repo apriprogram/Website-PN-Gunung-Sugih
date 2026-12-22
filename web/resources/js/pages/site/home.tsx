@@ -29,6 +29,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { Segmented } from '@/components/ui/segmented';
 import SiteLayout from '@/layouts/site-layout';
 import { cn } from '@/lib/cn';
+import type { ServiceIndexData } from '@/lib/service-index';
 
 interface AnnouncementTab {
     key: string;
@@ -43,6 +44,7 @@ interface Props {
     announcementTabs: AnnouncementTab[];
     maklumat: { title: string; description: string; url: string; available: boolean }[];
     serviceIndex: { label: string; url: string; external: boolean }[];
+    serviceIndexData: ServiceIndexData;
     featuredAlbums: AlbumWithPhotos[];
     sidebarAlbums: AlbumWithPhotos[];
     popup: AlbumWithPhotos | null;
@@ -93,7 +95,7 @@ export default function Home(props: SitePageProps<Props>) {
                     <TranslateWidget />
                     <SearchWidget />
                     <WorkHoursWidget hours={site.workHours} />
-                    <ServiceIndexWidget links={props.serviceIndex} album={surveyAlbum} />
+                    <ServiceIndexWidget links={props.serviceIndex} album={surveyAlbum} data={props.serviceIndexData} />
                     <RelatedLinksWidget links={site.relatedLinks} />
                     <SocialAccountsWidget social={site.social} />
                     <VisitorStatsWidget stats={props.stats} />
