@@ -77,10 +77,15 @@ export function Lightbox({ photos, index, onIndexChange, title }: LightboxProps)
         <Overlay open={open} onClose={() => onIndexChange(null)} label={title ?? 'Penampil foto'} className="w-auto max-w-5xl">
             {photo && (
                 // Lebar modal mengikuti gambar (tanpa kotak hitam di samping foto portrait).
-                <figure className="relative mt-12 w-fit max-w-full">
+                <figure className="relative mx-auto mt-12 w-fit max-w-full">
                     <CloseButton onClick={() => onIndexChange(null)} />
                     {photo.image ? (
-                        <img src={photo.image} alt={photo.title ?? title ?? 'Foto galeri'} className="block max-h-[72svh] w-auto max-w-full rounded-panel object-contain" />
+                        <img
+                            key={`${index}-${photo.image}`}
+                            src={photo.image}
+                            alt={photo.title ?? title ?? 'Foto galeri'}
+                            className="lightbox-photo block max-h-[72svh] w-auto max-w-full rounded-panel object-contain"
+                        />
                     ) : (
                         <div className="flex aspect-video w-[min(64rem,90vw)] items-center justify-center rounded-panel bg-ink text-sm text-white/60">Foto tidak tersedia</div>
                     )}
@@ -123,8 +128,9 @@ function NavButton({ side, onClick }: { side: 'left' | 'right'; onClick: () => v
             onClick={onClick}
             aria-label={side === 'left' ? 'Foto sebelumnya' : 'Foto berikutnya'}
             className={cn(
-                'absolute top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-ink/60 text-white backdrop-blur transition-colors hover:bg-primary',
-                side === 'left' ? 'left-2 sm:left-3' : 'right-2 sm:right-3',
+                // Posisi tetap di tepi layar (tidak ikut lebar gambar, jadi tidak berpindah saat foto berganti).
+                'fixed top-1/2 z-10 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-ink/60 text-white backdrop-blur transition-colors hover:bg-primary',
+                side === 'left' ? 'left-2 sm:left-6' : 'right-2 sm:right-6',
             )}
         >
             <Icon className="size-5" />

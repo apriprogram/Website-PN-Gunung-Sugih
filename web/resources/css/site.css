@@ -1044,3 +1044,16 @@ html.a11y-stopAnimation .service-arc .service-clone {
     font-weight: 600;
     line-height: 1.4;
 }
+
+/* Lightbox: tiap ganti foto, gambar muncul halus (fade + sedikit membesar). */
+.lightbox-photo {
+    animation: lightbox-photo-in 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes lightbox-photo-in {
+    from { opacity: 0; transform: scale(0.97); }
+    to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .lightbox-photo { animation: none; }
+}
+html.a11y-stopAnimation .lightbox-photo { animation: none; }
