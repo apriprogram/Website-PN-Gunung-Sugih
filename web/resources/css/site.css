@@ -1069,3 +1069,8 @@ html.a11y-stopAnimation .lightbox-photo { animation: none; }
     .sic-bar, .sic-bar-x, .sic-gauge { animation: none; }
 }
 html.a11y-stopAnimation :is(.sic-bar, .sic-bar-x, .sic-gauge) { animation: none; }
+
+/* Bilah progres video utama (berganti tiap 5 detik). */
+@keyframes video-progress { from { width: 0; } to { width: 100%; } }
+.video-progress { animation: video-progress 5s linear forwards; }
+@media (prefers-reduced-motion: reduce) { .video-progress { animation: none; width: 100%; } }
