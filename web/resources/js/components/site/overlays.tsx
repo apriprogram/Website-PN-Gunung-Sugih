@@ -74,24 +74,23 @@ export function Lightbox({ photos, index, onIndexChange, title }: LightboxProps)
     }, [open, index, total, onIndexChange]);
 
     return (
-        <Overlay open={open} onClose={() => onIndexChange(null)} label={title ?? 'Penampil foto'} className="max-w-5xl">
+        <Overlay open={open} onClose={() => onIndexChange(null)} label={title ?? 'Penampil foto'} className="w-auto max-w-5xl">
             {photo && (
-                <figure className="relative mt-12">
+                // Lebar modal mengikuti gambar (tanpa kotak hitam di samping foto portrait).
+                <figure className="relative mt-12 w-fit max-w-full">
                     <CloseButton onClick={() => onIndexChange(null)} />
-                    <div className="flex items-center justify-center overflow-hidden rounded-panel bg-ink">
-                        {photo.image ? (
-                            <img src={photo.image} alt={photo.title ?? title ?? 'Foto galeri'} className="max-h-[72svh] w-auto max-w-full object-contain" />
-                        ) : (
-                            <div className="flex aspect-video w-full items-center justify-center text-sm text-white/60">Foto tidak tersedia</div>
-                        )}
-                    </div>
+                    {photo.image ? (
+                        <img src={photo.image} alt={photo.title ?? title ?? 'Foto galeri'} className="block max-h-[72svh] w-auto max-w-full rounded-panel object-contain" />
+                    ) : (
+                        <div className="flex aspect-video w-[min(64rem,90vw)] items-center justify-center rounded-panel bg-ink text-sm text-white/60">Foto tidak tersedia</div>
+                    )}
                     {total > 1 && (
                         <>
                             <NavButton side="left" onClick={() => onIndexChange(((index ?? 0) - 1 + total) % total)} />
                             <NavButton side="right" onClick={() => onIndexChange(((index ?? 0) + 1) % total)} />
                         </>
                     )}
-                    <figcaption className="mt-3 flex flex-wrap items-start justify-between gap-3 text-white">
+                    <figcaption className="mt-3 flex w-0 min-w-full flex-wrap items-start justify-between gap-3 text-white">
                         <div className="min-w-0">
                             <DialogTitle className="text-sm font-semibold">{photo.title ?? title ?? 'Foto'}</DialogTitle>
                             {photo.description && <p className="mt-0.5 line-clamp-2 text-[13px] text-white/65">{photo.description}</p>}
