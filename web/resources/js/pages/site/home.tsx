@@ -7,7 +7,7 @@ import { CourtSchedule, ScheduleSkeleton } from '@/components/site/court-schedul
 import { FaqAccordion } from '@/components/site/faq-accordion';
 import { ANNOUNCEMENT_LIST, FeedAnnouncementLine, FeedCard, FeedUnavailable, LoadingLines, LocalAnnouncementLine } from '@/components/site/feed-items';
 import { HeroSlider } from '@/components/site/hero-slider';
-import { Lightbox, PopupNotice, VideoModal } from '@/components/site/overlays';
+import { Lightbox, PopupNotice } from '@/components/site/overlays';
 import { NoTranslate } from '@/components/site/no-translate';
 import { FeaturedNews, NewsCard } from '@/components/site/post-items';
 import { SectionHeading, SeeAllLink } from '@/components/site/section-heading';
@@ -23,7 +23,7 @@ import {
 } from '@/components/site/sidebar-widgets';
 import { SmartLink } from '@/components/site/smart-link';
 import type { AlbumWithPhotos, FaqItem, Feeds, GalleryPhoto, HeroSlide, PostCard, Schedule, SitePageProps, VideoItem, VisitorStats } from '@/components/site/types';
-import { VideoCarousel } from '@/components/site/video-items';
+import { FeaturedVideos } from '@/components/site/video-items';
 import { buttonClasses } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Segmented } from '@/components/ui/segmented';
@@ -70,7 +70,6 @@ const HIDDEN_INFOGRAPHICS = /\b(social|sosial)\s*media\b|\bjam\s+pelayanan\b|\bj
  */
 export default function Home(props: SitePageProps<Props>) {
     const { site } = usePage<SitePageProps>().props;
-    const [video, setVideo] = useState<VideoItem | null>(null);
 
     const surveyAlbum = props.sidebarAlbums.find((album) => /survei|survey|ikm/i.test(album.name)) ?? null;
     const maklumatAlbum = props.featuredAlbums.find((album) => /maklumat/i.test(album.name)) ?? null;
@@ -88,7 +87,7 @@ export default function Home(props: SitePageProps<Props>) {
                     <AnnouncementsSection local={props.announcementTabs[0]} />
                     <FeedsSection />
                     <ScheduleSection />
-                    <MediaSection videos={props.videos} onPlay={setVideo} />
+                    <MediaSection videos={props.videos} />
                 </div>
 
                 <aside className="flex flex-col gap-6" aria-label="Informasi tambahan">
@@ -118,8 +117,6 @@ export default function Home(props: SitePageProps<Props>) {
                     {props.faqs.length > 0 && <FaqSection faqs={props.faqs} />}
                 </div>
             </section>
-
-            <VideoModal video={video} onClose={() => setVideo(null)} />
             {props.popup && <HomePopup album={props.popup} />}
         </SiteLayout>
     );
@@ -401,12 +398,12 @@ function DeferredSchedule() {
 }
 
 /** Video pengadilan sesuai wireframe "Video / Tautan Banner Pengadilan". */
-function MediaSection({ videos, onPlay }: { videos: VideoItem[]; onPlay: (video: VideoItem) => void }) {
+function MediaSection({ videos }: { videos: VideoItem[] }) {
     return (
         <section id="video" aria-labelledby="judul-video">
             <SectionHeading id="judul-video" title="Video Pengadilan" action={<SeeAllLink href="/video" />} />
             {videos.length > 0 ? (
-                <VideoCarousel videos={videos} onPlay={onPlay} compact />
+                <FeaturedVideos videos={videos} />
             ) : (
                 <div className="card">
                     <EmptyState title="Belum ada video" />
