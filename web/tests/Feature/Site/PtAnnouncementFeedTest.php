@@ -27,6 +27,20 @@ final class PtAnnouncementFeedTest extends TestCase
     public function test_unexpected_markup_returns_null(): void
     {
         $this->assertNull(app(RssFeeds::class)->parseAnnouncementTable('<html><body><p>Maintenance</p></body></html>'));
+        $this->assertNull(app(RssFeeds::class)->parseNewsCards('<html><body><p>Maintenance</p></body></html>'));
+    }
+
+    public function test_parses_pt_tanjungkarang_news_cards(): void
+    {
+        $html = (string) file_get_contents(base_path('tests/fixtures/pt-tanjungkarang-berita.html'));
+
+        $items = app(RssFeeds::class)->parseNewsCards($html);
+
+        $this->assertNotNull($items);
+        $this->assertCount(5, $items);
+        $this->assertSame('Pelantikan Dan Serah Terima Jabatan Ketua Pengadilan Negeri Tanjungkarang', $items[0]['title']);
+        $this->assertStringStartsWith('https://pt-tanjungkarang.go.id/berita/detail/', $items[0]['link']);
+        $this->assertStringStartsWith('2026-12-17', (string) $items[0]['date']);
     }
 
     public function test_feed_is_included_and_fetched_from_html(): void

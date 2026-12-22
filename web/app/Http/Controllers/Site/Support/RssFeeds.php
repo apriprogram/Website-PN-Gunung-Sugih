@@ -25,6 +25,11 @@ final class RssFeeds
 {
     public const CACHE_PREFIX = 'site:rss:';
 
+    /** Salinan terakhir yang berhasil, dipakai saat sumber gagal (agar beranda tidak menampilkan "Gagal memuat"). */
+    public const STALE_PREFIX = 'site:rss-last-good:';
+
+    private const STALE_TTL_DAYS = 7;
+
     private const SUCCESS_TTL_MINUTES = 60;
 
     /** Feed gagal dicoba ulang lebih cepat, tetapi tidak di setiap request. */
@@ -60,8 +65,16 @@ final class RssFeeds
             'source' => 'https://badilum.mahkamahagung.go.id/',
             'sourceLabel' => 'badilum.mahkamahagung.go.id',
         ],
-        // PT Tanjung Karang tidak menyediakan RSS/API: daftar dibaca dari tabel halaman pengumumannya,
+        // PT Tanjung Karang tidak menyediakan RSS/API: daftar dibaca dari halaman websitenya,
         // disegarkan tiap 15 menit agar tetap sinkron.
+        'berita-pt' => [
+            'title' => 'Berita Pengadilan Tinggi Tanjung Karang',
+            'url' => 'https://pt-tanjungkarang.go.id/berita/berita-kegiatan',
+            'source' => 'https://pt-tanjungkarang.go.id/berita/berita-kegiatan',
+            'sourceLabel' => 'pt-tanjungkarang.go.id',
+            'format' => 'html-news',
+            'ttl' => 15,
+        ],
         'pengumuman-pt' => [
             'title' => 'Pengumuman Pengadilan Tinggi Tanjung Karang',
             'url' => 'https://pt-tanjungkarang.go.id/layanan-publik/pengumuman',
@@ -90,8 +103,19 @@ final class RssFeeds
 
         if ($missing !== []) {
             foreach ($this->fetch($missing) as $key => $feedItems) {
+                if ($feedItems === null) {
+                    // Sumber sedang gangguan: tampilkan data terakhir yang berhasil (bila ada), bukan pesan gagal.
+                    $stale = Cache::get(self::STALE_PREFIX.$key);
+                    $feedItems = is_array($stale) ? $stale : null;
+                    $items[$key] = $feedItems;
+                    Cache::put(self::CACHE_PREFIX.$key, ['items' => $feedItems], now()->addMinutes(self::FAILURE_TTL_MINUTES));
+
+                    continue;
+                }
+
+                Cache::put(self::STALE_PREFIX.$key, $feedItems, now()->addDays(self::STALE_TTL_DAYS));
                 $items[$key] = $feedItems;
-                $ttl = $feedItems === null ? self::FAILURE_TTL_MINUTES : (self::FEEDS[$key]['ttl'] ?? self::SUCCESS_TTL_MINUTES);
+                $ttl = self::FEEDS[$key]['ttl'] ?? self::SUCCESS_TTL_MINUTES;
                 Cache::put(self::CACHE_PREFIX.$key, ['items' => $feedItems], now()->addMinutes($ttl));
             }
         }
@@ -142,8 +166,11 @@ final class RssFeeds
         foreach ($keys as $key) {
             $response = $responses[$key] ?? null;
             $body = $response instanceof Response && $response->successful() ? $response->body() : null;
-            $isHtml = (self::FEEDS[$key]['format'] ?? 'rss') === 'html';
-            $result[$key] = $body === null ? null : ($isHtml ? $this->parseAnnouncementTable($body) : $this->parse($body));
+            $result[$key] = $body === null ? null : match (self::FEEDS[$key]['format'] ?? 'rss') {
+                'html' => $this->parseAnnouncementTable($body),
+                'html-news' => $this->parseNewsCards($body),
+                default => $this->parse($body),
+            };
 
             if ($result[$key] === null) {
                 Log::warning('RSS: feed tidak dapat dibaca', ['feed' => $key]);
@@ -240,6 +267,74 @@ final class RssFeeds
         }
 
         return $items === [] ? null : $items;
+    }
+
+    /**
+     * Halaman berita kegiatan PT Tanjung Karang: tiap kartu `.blog-horizontal` berisi judul bertautan (h5 > a)
+     * dan baris info dengan tanggal (mis. "Kamis, 17 Desember 2026"). Bila struktur berubah/kosong → null.
+     *
+     * @return list<array{title: string, link: string, date: string|null}>|null
+     */
+    public function parseNewsCards(string $html): ?array
+    {
+        $xpath = $this->htmlXPath($html);
+        if ($xpath === null) {
+            return null;
+        }
+
+        $cards = $xpath->query('//div[contains(concat(" ", normalize-space(@class), " "), " blog-horizontal ")]');
+        if ($cards === false) {
+            return null;
+        }
+
+        $items = [];
+        foreach ($cards as $card) {
+            $anchor = $xpath->query('.//h5//a[@href]', $card);
+            $anchor = $anchor !== false ? $anchor->item(0) : null;
+            if (! $anchor instanceof DOMElement) {
+                continue;
+            }
+
+            $title = trim((string) preg_replace('/\s+/u', ' ', $anchor->textContent));
+            $link = trim($anchor->getAttribute('href'));
+            if ($title === '' || preg_match('#^https?://#i', $link) !== 1) {
+                continue;
+            }
+
+            $date = null;
+            $infos = $xpath->query('.//li', $card);
+            foreach ($infos !== false ? $infos : [] as $info) {
+                $date = $this->indonesianDate($info->textContent);
+                if ($date !== null) {
+                    break;
+                }
+            }
+
+            $items[] = ['title' => $title, 'link' => $link, 'date' => $date];
+            if (count($items) >= self::MAX_ITEMS) {
+                break;
+            }
+        }
+
+        return $items === [] ? null : $items;
+    }
+
+    private function htmlXPath(string $html): ?DOMXPath
+    {
+        if (trim($html) === '') {
+            return null;
+        }
+
+        $previous = libxml_use_internal_errors(true);
+        try {
+            $dom = new DOMDocument();
+            $loaded = $dom->loadHTML('<?xml encoding="UTF-8">'.$html, LIBXML_NONET);
+        } finally {
+            libxml_clear_errors();
+            libxml_use_internal_errors($previous);
+        }
+
+        return $loaded ? new DOMXPath($dom) : null;
     }
 
     /** "30 Oktober 2026" → ISO 8601 (null bila tidak dikenali). */

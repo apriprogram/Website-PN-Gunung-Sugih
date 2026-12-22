@@ -199,7 +199,7 @@ export interface Feed {
     items: FeedItem[] | null;
 }
 
-export type FeedKey = 'berita-ma' | 'berita-badilum' | 'pengumuman-ma' | 'pengumuman-badilum' | 'pengumuman-pt';
+export type FeedKey = 'berita-ma' | 'berita-badilum' | 'pengumuman-ma' | 'pengumuman-badilum' | 'berita-pt' | 'pengumuman-pt';
 
 export type Feeds = Record<FeedKey, Feed>;
 

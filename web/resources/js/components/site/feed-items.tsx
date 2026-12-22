@@ -117,7 +117,7 @@ export function FeedUnavailable({ feed, className }: { feed: Pick<Feed, 'source'
 export function FeedCard({ feed, kind }: { feed: Feed; kind: 'berita' | 'pengumuman' }) {
     const items = feed.items ?? [];
     // Logo lembaga sumber (Mahkamah Agung untuk MA & Badilum, PT Tanjung Karang untuk PT).
-    const logo = feed.key === 'pengumuman-pt' ? '/assets/images/tautan/logo-pt-tanjung-karang.webp' : '/assets/images/tautan/logo-mahkamah-agung.webp';
+    const logo = feed.key.endsWith('-pt') ? '/assets/images/tautan/logo-pt-tanjung-karang.webp' : '/assets/images/tautan/logo-mahkamah-agung.webp';
 
     return (
         <section className="card flex flex-col overflow-hidden" aria-label={feed.title}>

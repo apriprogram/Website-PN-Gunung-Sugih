@@ -54,6 +54,27 @@ class RssFeedTest extends TestCase
         $this->assertSame($sent, Http::recorded()->count());
     }
 
+    public function test_failed_feed_falls_back_to_last_good_items(): void
+    {
+        // Ambil pertama berhasil → tersimpan sebagai salinan terakhir yang baik; setelah itu sumber gangguan.
+        $down = false;
+        Http::fake(['*rss.pt-yogyakarta.go.id/*' => function () use (&$down) {
+            return $down ? Http::response('Server error', 500) : Http::response($this->rss(3));
+        }]);
+        app(RssFeeds::class)->all();
+
+        // Cache utama kedaluwarsa, lalu sumber gangguan: yang tampil tetap berita terakhir, bukan null.
+        foreach (array_keys(RssFeeds::FEEDS) as $key) {
+            \Illuminate\Support\Facades\Cache::forget(RssFeeds::CACHE_PREFIX.$key);
+        }
+        $down = true;
+
+        $feeds = app(RssFeeds::class)->all();
+
+        $this->assertCount(3, $feeds['berita-ma']['items']);
+        $this->assertSame('Berita & Kabar 1', $feeds['berita-badilum']['items'][0]['title']);
+    }
+
     public function test_unsafe_links_are_dropped(): void
     {
         $xml = '<rss><channel><item><title>Aman</title><link>https://badilum.mahkamahagung.go.id/a</link></item>'

@@ -58,7 +58,6 @@ interface Props {
 }
 
 const POPUP_STORAGE_KEY = 'pngs-popup-seen';
-const PT_URL = 'https://pt-tanjungkarang.go.id/';
 /** Album yang tidak ditampilkan sebagai kartu Info Grafis di beranda (permintaan pengguna). */
 const HIDDEN_INFOGRAPHICS = /\b(social|sosial)\s*media\b|\bjam\s+pelayanan\b|\bjadwal\s+sidang\b/i;
 
@@ -345,12 +344,12 @@ function RemoteAnnouncements({ source }: { source: Exclude<AnnouncementSource, '
 function FeedsSection() {
     return (
         <section id="rss" aria-labelledby="judul-rss">
-            <SectionHeading id="judul-rss" title="Mahkamah Agung & Badan Peradilan Umum" description="Berita dan pengumuman terbaru dari lembaga induk, diperbarui otomatis." />
+            <SectionHeading id="judul-rss" title="Berita & Pengumuman Lembaga" description="Terbaru dari Mahkamah Agung, Ditjen Badilum, dan Pengadilan Tinggi Tanjung Karang, diperbarui otomatis." />
             <Deferred
                 data="feeds"
                 fallback={
                     <div className="grid gap-6 md:grid-cols-2">
-                        {Array.from({ length: 4 }, (_, index) => (
+                        {Array.from({ length: 6 }, (_, index) => (
                             <div key={index} className="h-72 animate-pulse rounded-card bg-surface-muted" />
                         ))}
                     </div>
@@ -358,25 +357,6 @@ function FeedsSection() {
             >
                 <FeedGrid />
             </Deferred>
-            <a
-                href={PT_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group mt-6 flex flex-col gap-4 rounded-card bg-surface-muted p-5 transition-colors hover:bg-primary-soft sm:flex-row sm:items-center sm:justify-between sm:p-6"
-            >
-                <span className="flex items-center gap-4">
-                    <img src="/assets/images/tautan/logo-pt-tanjung-karang.webp" alt="" width={44} height={52} loading="lazy" className="h-12 w-auto shrink-0 object-contain" />
-                    <span>
-                        <span className="block font-display text-[15px] font-semibold text-fg group-hover:text-primary">
-                            Berita & Pengumuman <NoTranslate>Pengadilan Tinggi Tanjung Karang</NoTranslate>
-                        </span>
-                        <span className="block text-[13px] text-muted">Informasi terbaru dari pengadilan tingkat banding wilayah Lampung.</span>
-                    </span>
-                </span>
-                <span className="inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-primary">
-                    pt-tanjungkarang.go.id <ArrowUpRight className="size-4" aria-hidden />
-                </span>
-            </a>
         </section>
     );
 }
@@ -391,6 +371,8 @@ function FeedGrid() {
             <FeedCard feed={feeds['berita-badilum']} kind="berita" />
             <FeedCard feed={feeds['pengumuman-ma']} kind="pengumuman" />
             <FeedCard feed={feeds['pengumuman-badilum']} kind="pengumuman" />
+            <FeedCard feed={feeds['berita-pt']} kind="berita" />
+            <FeedCard feed={feeds['pengumuman-pt']} kind="pengumuman" />
         </div>
     );
 }
